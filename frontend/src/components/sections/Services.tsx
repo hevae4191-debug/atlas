@@ -1,42 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
-
-const packs = [
-  {
-    name: "Présence",
-    tagline: "Exister en ligne, simplement.",
-    features: [
-      "Site vitrine soigné",
-      "Design adapté au mobile",
-      "Formulaire de contact",
-      "Mise en ligne incluse",
-    ],
-    highlighted: false,
-  },
-  {
-    name: "Visibilité",
-    tagline: "Se faire trouver et remarquer.",
-    features: [
-      "Tout le pack Présence",
-      "Référencement (SEO)",
-      "Réseaux sociaux",
-      "Suivi des statistiques",
-    ],
-    highlighted: true,
-  },
-  {
-    name: "Digital Pro",
-    tagline: "Une solution complète, sur mesure.",
-    features: [
-      "Tout le pack Visibilité",
-      "Application web sur mesure",
-      "Espace client dédié",
-      "Accompagnement prioritaire",
-    ],
-    highlighted: false,
-  },
-];
+import { packs } from "@/data/packs";
 
 export default function Services() {
   return (
@@ -60,7 +26,7 @@ export default function Services() {
         <div className="grid gap-6 md:grid-cols-3">
           {packs.map((pack, i) => (
             <motion.div
-              key={pack.name}
+              key={pack.slug}
               className={`flex flex-col rounded-2xl border p-8 ${
                 pack.highlighted
                   ? "border-accent bg-surface shadow-[0_0_60px_-15px] shadow-accent/50"
@@ -79,8 +45,9 @@ export default function Services() {
               )}
               <h3 className="text-2xl font-semibold">{pack.name}</h3>
               <p className="mt-2 text-muted">{pack.tagline}</p>
+              <p className="mt-4 text-sm text-muted">{pack.audience}</p>
 
-              <ul className="mt-8 flex flex-col gap-3 text-sm">
+              <ul className="mt-6 flex flex-col gap-3 text-sm">
                 {pack.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-3">
                     <span className="mt-0.5 text-accent-2">✓</span>
@@ -89,16 +56,29 @@ export default function Services() {
                 ))}
               </ul>
 
-              <a
-                href="#contact"
-                className={`mt-10 rounded-full px-6 py-3 text-center font-medium ${
-                  pack.highlighted
-                    ? "bg-accent text-white"
-                    : "border border-border text-foreground"
-                }`}
-              >
-                Choisir ce pack
-              </a>
+              <div className="mt-6 flex items-center justify-between text-xs text-muted">
+                <span>Délai : {pack.delay}</span>
+                <span className="font-medium text-foreground">{pack.price}</span>
+              </div>
+
+              <div className="mt-8 flex flex-col gap-3">
+                <Link
+                  href={`/services/${pack.slug}`}
+                  className="rounded-full border border-border px-6 py-3 text-center font-medium text-foreground transition-colors hover:border-accent"
+                >
+                  En savoir plus
+                </Link>
+                <Link
+                  href={`/?pack=${pack.slug}#contact`}
+                  className={`rounded-full px-6 py-3 text-center font-medium ${
+                    pack.highlighted
+                      ? "bg-accent text-white"
+                      : "bg-accent/15 text-accent"
+                  }`}
+                >
+                  Choisir ce pack
+                </Link>
+              </div>
             </motion.div>
           ))}
         </div>
