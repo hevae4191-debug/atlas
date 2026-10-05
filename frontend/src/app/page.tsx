@@ -1,13 +1,19 @@
+import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/sections/Hero";
 import Services from "@/components/sections/Services";
 import Partnership from "@/components/sections/Partnership";
+import Contact from "@/components/sections/Contact";
 
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <Services />
-      <Partnership />
-    </main>
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <Services />
+        <Partnership />
+        <Contact />
+      </main>
+    </>
   );
 }
