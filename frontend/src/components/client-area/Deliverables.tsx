@@ -11,6 +11,7 @@ import {
   Receipt,
 } from "lucide-react";
 import type { Deliverable, DeliverableKind } from "@/data/projects";
+import { downloadFile } from "@/lib/files-api";
 
 function KindIcon({ item }: { item: Deliverable }) {
   const cls = "h-5 w-5";
@@ -25,11 +26,18 @@ function KindIcon({ item }: { item: Deliverable }) {
 }
 
 function DownloadButton({ item }: { item: Deliverable }) {
-  const [notice, setNotice] = useState(false);
+  const [state, setState] = useState<"idle" | "loading" | "soon">("idle");
+  const [error, setError] = useState<string | null>(null);
   const isLink = item.kind === "link";
 
   const baseClass =
-    "inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent";
+    "inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent disabled:opacity-60";
+
+  const icon = isLink ? (
+    <ExternalLink className="h-4 w-4" />
+  ) : (
+    <Download className="h-4 w-4" />
+  );
 
   if (item.href) {
     return (
@@ -39,32 +47,48 @@ function DownloadButton({ item }: { item: Deliverable }) {
         rel="noopener noreferrer"
         className={baseClass}
       >
-        {isLink ? (
-          <ExternalLink className="h-4 w-4" />
-        ) : (
-          <Download className="h-4 w-4" />
-        )}
+        {icon}
         {isLink ? "Ouvrir" : "Télécharger"}
       </a>
     );
   }
 
+  async function handleClick() {
+    setError(null);
+    if (item.hasFile && item.id !== undefined) {
+      setState("loading");
+      try {
+        await downloadFile(item.id, item.name);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Téléchargement impossible.");
+      } finally {
+        setState("idle");
+      }
+      return;
+    }
+    setState("soon");
+    setTimeout(() => setState("idle"), 1500);
+  }
+
   return (
-    <button
-      type="button"
-      className={baseClass}
-      onClick={() => {
-        setNotice(true);
-        setTimeout(() => setNotice(false), 1500);
-      }}
-    >
-      {isLink ? (
-        <ExternalLink className="h-4 w-4" />
-      ) : (
-        <Download className="h-4 w-4" />
-      )}
-      {notice ? "Bientôt disponible" : isLink ? "Ouvrir" : "Télécharger"}
-    </button>
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <button
+        type="button"
+        className={baseClass}
+        disabled={state === "loading"}
+        onClick={handleClick}
+      >
+        {icon}
+        {state === "loading"
+          ? "Téléchargement..."
+          : state === "soon"
+            ? "Bientôt disponible"
+            : isLink
+              ? "Ouvrir"
+              : "Télécharger"}
+      </button>
+      {error && <span className="text-xs text-red-400">{error}</span>}
+    </div>
   );
 }
 
@@ -73,7 +97,7 @@ export default function Deliverables({ items }: { items: Deliverable[] }) {
     <ul className="grid gap-3 md:grid-cols-2">
       {items.map((item, i) => (
         <motion.li
-          key={item.name}
+          key={item.id ?? item.name}
           className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-4"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

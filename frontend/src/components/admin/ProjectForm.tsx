@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import type {
-  AdminClient,
-  AdminProject,
-  ProjectPayload,
+import { useRef, useState } from "react";
+import { Paperclip, Plus, Receipt, Trash2 } from "lucide-react";
+import {
+  uploadFile,
+  type AdminClient,
+  type AdminProject,
+  type ProjectPayload,
 } from "@/lib/admin-api";
 import type {
   DeliverableKind,
@@ -14,17 +15,19 @@ import type {
 } from "@/data/projects";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent";
+  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
 
 const labelClass = "mb-1.5 block text-xs font-medium text-muted";
 
 type StepForm = { title: string; status: StepStatus; progress: number };
 type DeliverableForm = {
+  id?: number;
   name: string;
   kind: DeliverableKind;
   size: string;
   isInvoice: boolean;
   href: string;
+  hasFile: boolean;
 };
 type DateForm = { label: string; value: string };
 
@@ -67,13 +70,20 @@ export default function ProjectForm({
   );
   const [deliverables, setDeliverables] = useState<DeliverableForm[]>(
     initial?.deliverables.map((d) => ({
+      id: d.id,
       name: d.name,
       kind: d.kind,
       size: d.size ?? "",
       isInvoice: d.isInvoice ?? false,
       href: d.href ?? "",
+      hasFile: d.hasFile ?? false,
     })) ?? [],
   );
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadAsInvoice = useRef(false);
 
   function updateAt<T>(
     list: T[],
@@ -86,6 +96,41 @@ export default function ProjectForm({
 
   function removeAt<T>(list: T[], setList: (l: T[]) => void, index: number) {
     setList(list.filter((_, i) => i !== index));
+  }
+
+  function pickFile(asInvoice: boolean) {
+    uploadAsInvoice.current = asInvoice;
+    setUploadError(null);
+    fileInput.current?.click();
+  }
+
+  async function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !initial) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const up = await uploadFile(initial.id, file, uploadAsInvoice.current);
+      setDeliverables((prev) => [
+        ...prev,
+        {
+          id: up.id,
+          name: up.name,
+          kind: up.kind as DeliverableKind,
+          size: up.size ?? "",
+          isInvoice: up.isInvoice,
+          href: "",
+          hasFile: true,
+        },
+      ]);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Le dépôt a échoué.",
+      );
+    } finally {
+      setUploading(false);
+    }
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -106,6 +151,7 @@ export default function ProjectForm({
       deliverables: deliverables
         .filter((d) => d.name.trim())
         .map((d) => ({
+          id: d.id,
           name: d.name.trim(),
           kind: d.kind,
           size: d.size.trim() || undefined,
@@ -118,7 +164,7 @@ export default function ProjectForm({
   const sectionTitle =
     "mb-4 text-sm font-semibold uppercase tracking-wider text-muted";
   const addButton =
-    "mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium hover:border-accent";
+    "inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium hover:border-accent disabled:opacity-60";
   const removeButton =
     "shrink-0 rounded-lg p-2 text-muted transition-colors hover:text-red-400";
 
@@ -247,7 +293,7 @@ export default function ProjectForm({
         </div>
         <button
           type="button"
-          className={addButton}
+          className={`${addButton} mt-3`}
           onClick={() => setDates([...dates, { label: "", value: "" }])}
         >
           <Plus className="h-4 w-4" /> Ajouter une date
@@ -307,7 +353,7 @@ export default function ProjectForm({
         </div>
         <button
           type="button"
-          className={addButton}
+          className={`${addButton} mt-3`}
           onClick={() =>
             setSteps([...steps, { title: "", status: "a_venir", progress: 0 }])
           }
@@ -321,9 +367,14 @@ export default function ProjectForm({
         <div className="flex flex-col gap-4">
           {deliverables.map((d, i) => (
             <div
-              key={i}
+              key={d.id ?? `new-${i}`}
               className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3"
             >
+              {d.hasFile && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">
+                  <Paperclip className="h-3 w-3" /> Fichier déposé
+                </span>
+              )}
               <input
                 placeholder="Nom du fichier ou du lien"
                 maxLength={250}
@@ -336,6 +387,7 @@ export default function ProjectForm({
                 className={`${fieldClass} min-w-[14rem] flex-1`}
               />
               <select
+                disabled={d.hasFile}
                 value={d.kind}
                 onChange={(e) =>
                   updateAt(deliverables, setDeliverables, i, {
@@ -350,6 +402,7 @@ export default function ProjectForm({
                 <option value="link">Lien</option>
               </select>
               <input
+                disabled={d.hasFile}
                 placeholder="Taille (ex : 4.2 Mo)"
                 maxLength={20}
                 value={d.size}
@@ -360,17 +413,19 @@ export default function ProjectForm({
                 }
                 className={`${fieldClass} w-40`}
               />
-              <input
-                placeholder="Lien https:// (facultatif)"
-                maxLength={500}
-                value={d.href}
-                onChange={(e) =>
-                  updateAt(deliverables, setDeliverables, i, {
-                    href: e.target.value,
-                  })
-                }
-                className={`${fieldClass} min-w-[14rem] flex-1`}
-              />
+              {!d.hasFile && (
+                <input
+                  placeholder="Lien https:// (facultatif)"
+                  maxLength={500}
+                  value={d.href}
+                  onChange={(e) =>
+                    updateAt(deliverables, setDeliverables, i, {
+                      href: e.target.value,
+                    })
+                  }
+                  className={`${fieldClass} min-w-[14rem] flex-1`}
+                />
+              )}
               <label className="flex items-center gap-2 text-xs text-muted">
                 <input
                   type="checkbox"
@@ -385,7 +440,7 @@ export default function ProjectForm({
               </label>
               <button
                 type="button"
-                aria-label="Supprimer le livrable"
+                aria-label="Retirer le livrable"
                 onClick={() => removeAt(deliverables, setDeliverables, i)}
                 className={removeButton}
               >
@@ -394,18 +449,70 @@ export default function ProjectForm({
             </div>
           ))}
         </div>
-        <button
-          type="button"
-          className={addButton}
-          onClick={() =>
-            setDeliverables([
-              ...deliverables,
-              { name: "", kind: "pdf", size: "", isInvoice: false, href: "" },
-            ])
-          }
-        >
-          <Plus className="h-4 w-4" /> Ajouter un livrable
-        </button>
+
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".pdf,.xlsx,.zip"
+          className="hidden"
+          onChange={handleFilePicked}
+        />
+
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button
+            type="button"
+            className={addButton}
+            onClick={() =>
+              setDeliverables([
+                ...deliverables,
+                {
+                  name: "",
+                  kind: "link",
+                  size: "",
+                  isInvoice: false,
+                  href: "",
+                  hasFile: false,
+                },
+              ])
+            }
+          >
+            <Plus className="h-4 w-4" /> Ajouter un lien
+          </button>
+          {initial && (
+            <>
+              <button
+                type="button"
+                className={addButton}
+                disabled={uploading}
+                onClick={() => pickFile(false)}
+              >
+                <Paperclip className="h-4 w-4" />
+                {uploading ? "Envoi en cours..." : "Déposer un fichier"}
+              </button>
+              <button
+                type="button"
+                className={addButton}
+                disabled={uploading}
+                onClick={() => pickFile(true)}
+              >
+                <Receipt className="h-4 w-4" /> Déposer une facture
+              </button>
+            </>
+          )}
+        </div>
+        {!initial && (
+          <p className="mt-3 text-xs text-muted">
+            Pour déposer des fichiers, créez d&apos;abord le projet, puis
+            modifiez-le.
+          </p>
+        )}
+        {uploadError && (
+          <p className="mt-3 text-sm text-red-400">{uploadError}</p>
+        )}
+        <p className="mt-3 text-xs text-muted">
+          PDF, Excel (.xlsx) ou ZIP, 50 Mo maximum. Retirer un livrable avec
+          fichier puis enregistrer supprime définitivement le fichier.
+        </p>
       </section>
 
       {error && <p className="text-sm text-red-400">{error}</p>}
@@ -413,7 +520,7 @@ export default function ProjectForm({
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white disabled:opacity-60"
         >
           {saving

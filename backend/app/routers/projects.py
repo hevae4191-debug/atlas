@@ -22,11 +22,13 @@ class StepOut(BaseModel):
 
 
 class DeliverableOut(BaseModel):
+    id: int
     name: str
     kind: str
     size: str | None = None
     isInvoice: bool = False
     href: str | None = None
+    hasFile: bool = False
 
 
 class ProjectOut(BaseModel):
@@ -58,11 +60,13 @@ def to_out(p: Project) -> ProjectOut:
         ],
         deliverables=[
             DeliverableOut(
+                id=d.id,
                 name=d.name,
                 kind=d.kind,
                 size=d.size,
                 isInvoice=d.is_invoice,
                 href=d.href,
+                hasFile=bool(d.stored_name),
             )
             for d in p.deliverables
         ],

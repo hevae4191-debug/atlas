@@ -101,5 +101,6 @@ class Deliverable(Base):
     size: Mapped[str | None] = mapped_column(String(20), nullable=True)
     is_invoice: Mapped[bool] = mapped_column(default=False)
     href: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    stored_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
     project: Mapped["Project"] = relationship(back_populates="deliverables")
