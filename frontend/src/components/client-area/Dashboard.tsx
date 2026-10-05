@@ -1,32 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ChevronDown, LifeBuoy, LogOut } from "lucide-react";
-import { projects, type Project } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import type { User } from "@/lib/auth";
+import { fetchProjects } from "@/lib/projects-api";
 import { ProgressBar, StatusBadge } from "./Primitives";
 import Timeline from "./Timeline";
 import Deliverables from "./Deliverables";
 import SupportModal from "./SupportModal";
 
 type Filter = "actifs" | "termines" | "documents";
-
-const activeProjects = projects.filter((p) => p.status !== "termine");
-const doneProjects = projects.filter((p) => p.status === "termine");
-const allDeliverables = projects.flatMap((p) => p.deliverables);
-const invoices = allDeliverables.filter((d) => d.isInvoice);
-const documents = allDeliverables.filter((d) => !d.isInvoice);
-
-const filters: { id: Filter; label: string; count: number }[] = [
-  { id: "actifs", label: "Projets Actifs", count: activeProjects.length },
-  { id: "termines", label: "Projets Terminés", count: doneProjects.length },
-  {
-    id: "documents",
-    label: "Factures & Documents",
-    count: allDeliverables.length,
-  },
-];
 
 function ProjectCard({
   project,
@@ -130,11 +115,57 @@ export default function Dashboard({
   user: User;
   onLogout: () => void;
 }) {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [filter, setFilter] = useState<Filter>("actifs");
-  const [openId, setOpenId] = useState<string | null>(
-    activeProjects[0]?.id ?? null,
-  );
+  const [openId, setOpenId] = useState<string | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    fetchProjects()
+      .then((data) => {
+        if (!active) return;
+        setProjects(data);
+        setOpenId(data.find((p) => p.status !== "termine")?.id ?? null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const msg =
+          err instanceof Error ? err.message : "Impossible de charger vos projets.";
+        if (msg.includes("Session expirée")) {
+          onLogout();
+          return;
+        }
+        setError(msg);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  const activeProjects = projects.filter((p) => p.status !== "termine");
+  const doneProjects = projects.filter((p) => p.status === "termine");
+  const allDeliverables = projects.flatMap((p) => p.deliverables);
+  const invoices = allDeliverables.filter((d) => d.isInvoice);
+  const documents = allDeliverables.filter((d) => !d.isInvoice);
+
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: "actifs", label: "Projets Actifs", count: activeProjects.length },
+    { id: "termines", label: "Projets Terminés", count: doneProjects.length },
+    {
+      id: "documents",
+      label: "Factures & Documents",
+      count: allDeliverables.length,
+    },
+  ];
 
   const list = filter === "actifs" ? activeProjects : doneProjects;
 
@@ -195,7 +226,22 @@ export default function Dashboard({
         </nav>
 
         <div className="mt-8 flex flex-col gap-6 pb-28">
-          {filter === "documents" ? (
+          {loading ? (
+            <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+              Chargement de vos projets...
+            </p>
+          ) : error ? (
+            <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+              <p className="text-red-400">{error}</p>
+              <button
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="mt-5 rounded-full border border-border px-6 py-2 text-sm hover:border-accent"
+              >
+                Réessayer
+              </button>
+            </div>
+          ) : filter === "documents" ? (
             <motion.div
               key="documents"
               initial={{ opacity: 0, y: 16 }}

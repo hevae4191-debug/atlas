@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -43,3 +43,63 @@ class Ticket(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class Project(Base):
+    __tablename__ = "projects"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    client_name: Mapped[str] = mapped_column(String(150))
+    service: Mapped[str] = mapped_column(String(150))
+    status: Mapped[str] = mapped_column(String(20), default="en_cours")
+    status_label: Mapped[str] = mapped_column(String(80))
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+    dates: Mapped[list] = mapped_column(JSON, default=list)
+
+    steps: Mapped[list["Step"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan",
+        order_by="Step.position",
+        lazy="selectin",
+    )
+    deliverables: Mapped[list["Deliverable"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan",
+        order_by="Deliverable.position",
+        lazy="selectin",
+    )
+
+
+class Step(Base):
+    __tablename__ = "steps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(250))
+    status: Mapped[str] = mapped_column(String(20))
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+
+    project: Mapped["Project"] = relationship(back_populates="steps")
+
+
+class Deliverable(Base):
+    __tablename__ = "deliverables"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(250))
+    kind: Mapped[str] = mapped_column(String(10))
+    size: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    is_invoice: Mapped[bool] = mapped_column(default=False)
+    href: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    project: Mapped["Project"] = relationship(back_populates="deliverables")
