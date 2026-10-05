@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import type { Project } from "@/data/projects";
+import { createTicket } from "@/lib/tickets";
 
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent";
@@ -21,6 +22,8 @@ export default function SupportModal({
   const [projectId, setProjectId] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -38,12 +41,28 @@ export default function SupportModal({
       setSubject("");
       setProjectId("");
       setMessage("");
+      setError(null);
     }, 300);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSent(true);
+    setError(null);
+    setSending(true);
+    try {
+      await createTicket({
+        subject,
+        projectId: projectId || null,
+        message,
+      });
+      setSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "L'envoi a échoué. Réessayez.",
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -132,11 +151,13 @@ export default function SupportModal({
                     onChange={(e) => setMessage(e.target.value)}
                     className={fieldClass}
                   />
+                  {error && <p className="text-sm text-red-400">{error}</p>}
                   <button
                     type="submit"
-                    className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white"
+                    disabled={sending}
+                    className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white disabled:opacity-60"
                   >
-                    Envoyer la demande
+                    {sending ? "Envoi en cours..." : "Envoyer la demande"}
                   </button>
                 </form>
               </>
