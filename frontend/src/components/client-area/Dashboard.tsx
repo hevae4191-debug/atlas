@@ -10,8 +10,9 @@ import { ProgressBar, StatusBadge } from "./Primitives";
 import Timeline from "./Timeline";
 import Deliverables from "./Deliverables";
 import SupportModal from "./SupportModal";
+import Invoices from "./Invoices";
 
-type Filter = "actifs" | "termines" | "documents";
+type Filter = "actifs" | "termines" | "factures" | "documents";
 
 function ProjectCard({
   project,
@@ -154,12 +155,13 @@ export default function Dashboard({
   const activeProjects = projects.filter((p) => p.status !== "termine");
   const doneProjects = projects.filter((p) => p.status === "termine");
   const allDeliverables = projects.flatMap((p) => p.deliverables);
-  const invoices = allDeliverables.filter((d) => d.isInvoice);
+  const invoiceFiles = allDeliverables.filter((d) => d.isInvoice);
   const documents = allDeliverables.filter((d) => !d.isInvoice);
 
-  const filters: { id: Filter; label: string; count: number }[] = [
+  const filters: { id: Filter; label: string; count?: number }[] = [
     { id: "actifs", label: "Projets Actifs", count: activeProjects.length },
     { id: "termines", label: "Projets Terminés", count: doneProjects.length },
+    { id: "factures", label: "Factures" },
     {
       id: "documents",
       label: "Factures & Documents",
@@ -168,6 +170,7 @@ export default function Dashboard({
   ];
 
   const list = filter === "actifs" ? activeProjects : doneProjects;
+  const isProjectFilter = filter === "actifs" || filter === "termines";
 
   return (
     <div className="relative min-h-screen overflow-hidden px-6 py-10">
@@ -218,7 +221,8 @@ export default function Dashboard({
                   />
                 )}
                 <span className="relative z-10">
-                  {f.label} ({f.count})
+                  {f.label}
+                  {f.count !== undefined ? ` (${f.count})` : ""}
                 </span>
               </button>
             );
@@ -226,7 +230,9 @@ export default function Dashboard({
         </nav>
 
         <div className="mt-8 flex flex-col gap-6 pb-28">
-          {loading ? (
+          {filter === "factures" ? (
+            <Invoices />
+          ) : loading ? (
             <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
               Chargement de vos projets...
             </p>
@@ -253,7 +259,7 @@ export default function Dashboard({
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted">
                   Factures
                 </h2>
-                <Deliverables items={invoices} />
+                <Deliverables items={invoiceFiles} />
               </section>
               <section>
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted">
@@ -262,7 +268,7 @@ export default function Dashboard({
                 <Deliverables items={documents} />
               </section>
             </motion.div>
-          ) : list.length === 0 ? (
+          ) : isProjectFilter && list.length === 0 ? (
             <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
               Aucun projet dans cette catégorie.
             </p>

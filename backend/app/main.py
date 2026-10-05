@@ -6,7 +6,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401
 from app.database import Base, engine
-from app.routers import admin, auth, contact, files, projects, tickets, users
+from app.routers import (
+    admin,
+    admin_invoices,
+    auth,
+    contact,
+    files,
+    invoices,
+    projects,
+    tickets,
+    users,
+)
 
 
 @asynccontextmanager
@@ -36,6 +46,8 @@ app.include_router(tickets.router)
 app.include_router(projects.router)
 app.include_router(admin.router)
 app.include_router(files.router)
+app.include_router(admin_invoices.router)
+app.include_router(invoices.router)
 
 
 @app.get("/health")
