@@ -3,9 +3,6 @@ import { notFound } from "next/navigation";
 import { Check, Clock, Users } from "lucide-react";
 import { getPack, packs } from "@/data/packs";
 
-// Passez à false quand les textes de packs.ts sont définitifs.
-const PROVISIONAL = true;
-
 export function generateStaticParams() {
   return packs.map((p) => ({ slug: p.slug }));
 }
@@ -34,7 +31,7 @@ export default async function PackPage({
           ← Tous les packs
         </Link>
 
-        {PROVISIONAL && (
+        {pack.provisional && (
           <p className="mt-6 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-300">
             [À CONFIRMER] Contenu provisoire : les textes, délais et tarifs de
             cette page sont des exemples.
@@ -79,13 +76,13 @@ export default async function PackPage({
           {pack.options.length > 0 && (
             <>
               <h3 className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
-                En option
+                En option ou non inclus
               </h3>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="flex flex-col gap-2">
                 {pack.options.map((o) => (
                   <li
                     key={o}
-                    className="rounded-full border border-border px-3 py-1 text-xs text-muted"
+                    className="rounded-xl border border-border px-4 py-2 text-sm text-muted"
                   >
                     {o}
                   </li>

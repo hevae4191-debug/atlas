@@ -6,6 +6,8 @@ export type Pack = {
   name: string;
   tagline: string;
   highlighted: boolean;
+  // true = textes encore provisoires (bandeau [À CONFIRMER] affiché)
+  provisional: boolean;
   audience: string;
   summary: string;
   price: string;
@@ -16,113 +18,185 @@ export type Pack = {
   faq: PackFaq[];
 };
 
-// Tous les textes ci-dessous sont PROVISOIRES.
-// Remplacez-les par vos vraies offres, puis supprimez le marqueur
-// d'avertissement dans la page de détail.
 export const packs: Pack[] = [
   {
     slug: "presence",
     name: "Présence",
     tagline: "Exister en ligne, simplement.",
     highlighted: false,
+    provisional: false,
     audience:
-      "Artisans, commerces et indépendants qui n'ont pas encore de site et veulent une vitrine professionnelle.",
+      "Restaurants, petites et grandes entreprises, créateurs de contenu, agences de voyage, particuliers.",
     summary:
-      "Un site vitrine soigné, adapté au mobile, qui présente votre activité et permet à vos clients de vous contacter.",
-    price: "Sur devis",
-    delay: "2 à 3 semaines",
+      "Une infrastructure digitale professionnelle globale, combinant une présence de marque percutante et des outils de gestion automatisés. Des solutions immédiatement opérationnelles, avec un suivi transparent via votre Espace Client dédié ATLAS.",
+    price: "25 000 FCFA",
+    delay: "3 à 30 jours selon la formule et votre réactivité",
     features: [
-      "Site vitrine de 3 à 5 pages",
-      "Design adapté au téléphone et à l'ordinateur",
-      "Formulaire de contact",
-      "Mise en ligne incluse",
+      "Analyse des besoins et diagnostic initial de votre présence numérique",
+      "Configuration du compte WhatsApp Business professionnel avec catalogue interactif",
+      "Création de visuels haute définition et de vidéos courtes optimisées pour vos réseaux sociaux",
+      "Mise en place d'outils de gestion simples et d'un formulaire de suivi clients",
+      "Accès sécurisé à l'Espace Client pour suivre les étapes et télécharger vos livrables",
+      "Gestion du calendrier éditorial, modération et rapport d'analyse mensuel (formules d'accompagnement)",
     ],
-    options: ["Nom de domaine", "Rédaction des textes", "Photos professionnelles"],
+    options: [
+      "Développements d'architecture web complexe ou intégrations d'IA sur mesure",
+      "Budget publicitaire dédié aux campagnes payantes (non inclus)",
+      "Noms de domaine personnalisés et hébergements cloud spécifiques (hors forfait)",
+      "Maintenance technique prolongée au-delà de la période de garantie offerte",
+    ],
     steps: [
-      { title: "Échange", text: "Nous définissons ensemble vos besoins." },
-      { title: "Maquette", text: "Vous validez le design avant le développement." },
-      { title: "Développement", text: "Nous construisons votre site." },
-      { title: "Mise en ligne", text: "Publication et prise en main." },
+      {
+        title: "Cadrage et collecte",
+        text: "Nous définissons vos objectifs stratégiques et rassemblons l'ensemble des contenus de votre marque.",
+      },
+      {
+        title: "Production et configuration",
+        text: "Nos équipes conçoivent vos supports visuels et paramètrent vos outils de gestion.",
+      },
+      {
+        title: "Validation et ajustements",
+        text: "Vous examinez les propositions et nous apportons les corrections nécessaires avant le lancement.",
+      },
+      {
+        title: "Déploiement et prise en main",
+        text: "Nous mettons vos solutions en ligne et vous formons à l'utilisation de vos nouveaux outils.",
+      },
     ],
     faq: [
       {
-        question: "Puis-je modifier mon site ensuite ?",
-        answer: "À définir : modalités de modification après livraison.",
+        question:
+          "Puis-je changer de formule ou ajouter des options en cours de route ?",
+        answer:
+          "Oui, vous pouvez faire évoluer votre offre à tout moment vers le Pack Digital Pro ou solliciter un module sur mesure pour accompagner votre croissance.",
       },
       {
-        question: "Le nom de domaine est-il inclus ?",
-        answer: "À définir : inclus ou en option.",
+        question: "Comment puis-je suivre l'avancement de mon projet ?",
+        answer:
+          "Vous disposez d'un identifiant personnel pour vous connecter à votre Espace Client, d'où vous pouvez consulter le calendrier des étapes et télécharger directement vos fichiers.",
+      },
+      {
+        question:
+          "Quelle est la différence entre ATLAS et l'agence partenaire HEVAE ML ?",
+        answer:
+          "ATLAS prend en charge la transformation digitale, la visibilité et le développement web, tandis que HEVAE ML intervient sur les projets d'études.",
       },
     ],
   },
   {
     slug: "visibilite",
     name: "Visibilité",
-    tagline: "Se faire trouver et remarquer.",
+    tagline:
+      "Donnez un coup d'accélérateur à votre image de marque et captivez votre audience sur les réseaux sociaux.",
     highlighted: true,
+    provisional: false,
     audience:
-      "Entreprises qui ont déjà une présence en ligne et veulent attirer davantage de clients.",
+      "Boutiques en ligne, salons de coiffure, restaurants, prestataires événementiels, créateurs de contenu et marques en lancement.",
     summary:
-      "Tout le pack Présence, plus un travail de référencement et d'animation des réseaux sociaux.",
-    price: "Sur devis",
-    delay: "3 à 5 semaines",
+      "Vous obtenez un ensemble complet de contenus visuels et vidéo professionnels, prêts à être publiés sur vos réseaux sociaux. Cela vous permet de renforcer immédiatement votre crédibilité et d'attirer de nouveaux prospects.",
+    price: "40 000 FCFA",
+    delay: "5 à 10 jours ouvrés à compter de la réception des éléments",
     features: [
-      "Tout le pack Présence",
-      "Référencement naturel (SEO) de base",
-      "Gestion de vos réseaux sociaux",
-      "Suivi des statistiques de visite",
+      "Diagnostic de la ligne éditoriale et définition du style visuel de la marque",
+      "Création de 5 visuels haute définition personnalisés",
+      "Production de 2 vidéos courtes optimisées (Reels, TikTok ou Stories)",
+      "Rédaction de textes accrocheurs et adaptés aux réseaux sociaux",
+      "Livraison de tous les médias en haute résolution via l'Espace Client ATLAS",
     ],
-    options: ["Campagnes publicitaires", "Création de contenus supplémentaires"],
+    options: [
+      "Publication quotidienne et gestion de la communauté sur vos comptes",
+      "Modération des messages privés et réponses aux commentaires",
+      "Budget publicitaire dédié aux campagnes sponsorisées (Meta Ads), non inclus",
+      "Développements web ou outils de gestion avancés",
+    ],
     steps: [
-      { title: "Audit", text: "Analyse de votre situation en ligne." },
-      { title: "Stratégie", text: "Plan d'action et calendrier de contenus." },
-      { title: "Mise en œuvre", text: "Optimisation et publications." },
-      { title: "Bilan", text: "Rapport de résultats et ajustements." },
+      {
+        title: "Cadrage et ligne éditoriale",
+        text: "Nous définissons l'univers graphique et le ton de vos futurs contenus.",
+      },
+      {
+        title: "Production graphique et vidéo",
+        text: "Nos designers et monteurs créent vos visuels et courtes vidéos sur mesure.",
+      },
+      {
+        title: "Validation et révisions",
+        text: "Vous examinez les créations sur votre Espace Client et nous apportons les retouches nécessaires.",
+      },
+      {
+        title: "Livraison des livrables",
+        text: "Nous mettons à votre disposition l'intégralité des visuels, vidéos et textes prêts à publier.",
+      },
     ],
     faq: [
       {
-        question: "Quand verrai-je des résultats ?",
-        answer: "À définir : délais habituels de résultats.",
+        question:
+          "Les contenus sont-ils publiés automatiquement sur mes réseaux sociaux ?",
+        answer:
+          "Le Pack Visibilité vous fournit tous les visuels, vidéos et textes prêts à publier. Si vous souhaitez qu'ATLAS gère la diffusion et le calendrier, le Pack Digital Pro est la solution adaptée.",
       },
       {
-        question: "L'accompagnement est-il mensuel ?",
-        answer: "À définir : formule ponctuelle ou mensuelle.",
+        question:
+          "Puis-je choisir le format des visuels (carrousel, story, publication classique) ?",
+        answer:
+          "Tout à fait, nous adaptons les formats selon les plateformes que vous utilisez en priorité (Instagram, Facebook, TikTok, WhatsApp).",
       },
     ],
   },
   {
     slug: "digital-pro",
     name: "Digital Pro",
-    tagline: "Une solution complète, sur mesure.",
+    tagline:
+      "Déléguez intégralement votre communication digitale et pilotez votre croissance grâce à un accompagnement mensuel clé en main.",
     highlighted: false,
+    provisional: false,
     audience:
-      "Entreprises qui veulent un outil sur mesure : application web, espace client, automatisations.",
+      "PME, entreprises établies, agences de voyage, cabinets de services, commerçants et structures cherchant une gestion continue sans embaucher en interne.",
     summary:
-      "Une solution complète conçue pour votre activité, avec un accompagnement prioritaire.",
-    price: "Sur devis",
-    delay: "À définir selon le projet",
+      "Vous bénéficiez d'une prise en charge mensuelle complète de vos réseaux sociaux et de votre présence en ligne. Vous gagnez un temps précieux tout en recevant un bilan précis de vos performances via l'Espace Client ATLAS.",
+    price: "60 000 FCFA / mois",
+    delay: "Accompagnement continu sur un cycle mensuel de 30 jours (renouvelable)",
     features: [
-      "Tout le pack Visibilité",
-      "Application web sur mesure",
-      "Espace client dédié",
-      "Accompagnement prioritaire",
+      "Établissement et suivi d'un calendrier éditorial mensuel sur mesure",
+      "Création et diffusion régulière de visuels, stories et vidéos courtes",
+      "Gestion basique des messages entrants et modération des commentaires",
+      "Mise à jour et optimisation continue du catalogue WhatsApp Business",
+      "Rapport d'analyse des performances et bilan mensuel de visibilité",
+      "Accès permanent à l'Espace Client ATLAS pour la validation des contenus et le suivi des résultats",
     ],
-    options: ["Automatisations et agent IA", "Maintenance et évolutions"],
+    options: [
+      "Budget d'achat d'espace publicitaire pour la publicité payante (non inclus)",
+      "Développements d'applications complexes ou modèles d'IA sur mesure, sur devis avec notre partenaire HEVAE ML",
+      "Shootings photo/vidéo physiques sur le terrain, en supplément selon la localisation",
+    ],
     steps: [
-      { title: "Cadrage", text: "Cartographie de vos besoins et cahier des charges." },
-      { title: "Conception", text: "Maquettes et architecture technique." },
-      { title: "Développement", text: "Réalisation par étapes avec points réguliers." },
-      { title: "Recette", text: "Tests, formation et déploiement." },
+      {
+        title: "Planification et stratégie",
+        text: "Nous élaborons le calendrier éditorial du mois à venir et validons les thématiques.",
+      },
+      {
+        title: "Production et validation",
+        text: "Nous créons les visuels et vidéos et vous les soumettons sur l'Espace Client avant publication.",
+      },
+      {
+        title: "Diffusion et animation",
+        text: "Nous publions les contenus selon le planning et assurons la modération de vos messages.",
+      },
+      {
+        title: "Analyse et bilan mensuel",
+        text: "Nous mesurons l'impact des actions et vous transmettons un rapport d'analyse en fin de mois.",
+      },
     ],
     faq: [
       {
-        question: "Comment est fixé le prix ?",
-        answer: "À définir : méthode de chiffrage d'un projet sur mesure.",
+        question: "Y a-t-il un engagement sur plusieurs mois pour le Pack Digital Pro ?",
+        answer:
+          "Non, le Pack Digital Pro est souscrit sur une base mensuelle renouvelable, vous offrant une totale flexibilité.",
       },
       {
-        question: "Puis-je suivre l'avancement ?",
+        question:
+          "Puis-je valider les publications avant qu'elles soient mises en ligne ?",
         answer:
-          "Oui, via l'Espace Client : étapes, livrables et tickets de support.",
+          "Oui, l'ensemble du calendrier et des visuels vous est soumis sur votre Espace Client pour approbation avant chaque diffusion.",
       },
     ],
   },
