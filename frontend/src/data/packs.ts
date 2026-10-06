@@ -37,7 +37,7 @@ export const packs: Pack[] = [
       "Création de visuels haute définition et de vidéos courtes optimisées pour vos réseaux sociaux",
       "Mise en place d'outils de gestion simples et d'un formulaire de suivi clients",
       "Accès sécurisé à l'Espace Client pour suivre les étapes et télécharger vos livrables",
-      "Gestion du calendrier éditorial, modération et rapport d'analyse mensuel (formules d'accompagnement)",
+            "Gestion du calendrier éditorial, modération et rapport d'analyse mensuel (formules d'accompagnement)",
     ],
     options: [
       "Développements d'architecture web complexe ou intégrations d'IA sur mesure",

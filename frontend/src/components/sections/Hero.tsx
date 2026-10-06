@@ -45,8 +45,8 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.35, ease: "easeOut" }}
         >
-          Nous construisons votre présence digitale, du premier pas jusqu'à
-          l'excellence.
+                     Des solutions clé en main et sur mesure pour structurer, promouvoir
+          et automatiser la croissance de votre entreprise.
         </motion.p>
 
         <motion.div
