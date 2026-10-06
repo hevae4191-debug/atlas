@@ -111,6 +111,9 @@ export default function AdminPage() {
   const clientName = (id: number) =>
     clients.find((c) => c.id === id)?.full_name ?? `Compte n°${id}`;
 
+  const navLink =
+    "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+
   return (
     <main className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-4xl">
@@ -124,18 +127,17 @@ export default function AdminPage() {
             </h1>
             <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
           </div>
-          <div className="flex gap-3">
-            <Link
-              href="/espace-client"
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+          <div className="flex flex-wrap gap-3">
+            <Link href="/admin/factures" className={navLink}>
+              Factures
+            </Link>
+            <Link href="/admin/messages" className={navLink}>
+              Messages
+            </Link>
+            <Link href="/espace-client" className={navLink}>
               Vue client
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+            <button type="button" onClick={handleLogout} className={navLink}>
               Se déconnecter
             </button>
           </div>

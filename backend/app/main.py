@@ -8,6 +8,7 @@ from app import models  # noqa: F401
 from app.database import Base, engine
 from app.routers import (
     admin,
+    admin_inbox,
     admin_invoices,
     auth,
     contact,
@@ -48,6 +49,7 @@ app.include_router(admin.router)
 app.include_router(files.router)
 app.include_router(admin_invoices.router)
 app.include_router(invoices.router)
+app.include_router(admin_inbox.router)
 
 
 @app.get("/health")

@@ -25,6 +25,8 @@ import {
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
 const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+const navLink =
+  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
 
 function InvoiceForm({
   clients,
@@ -50,9 +52,7 @@ function InvoiceForm({
   );
   const [number, setNumber] = useState(initial?.number ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [amount, setAmount] = useState(
-    initial ? String(initial.amount) : "",
-  );
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
   const [currency, setCurrency] = useState<Currency>(
     initial?.currency ?? "XOF",
   );
@@ -247,9 +247,7 @@ function InvoiceForm({
         />
       </div>
 
-      {error && (
-        <p className="text-sm text-red-400 md:col-span-2">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-400 md:col-span-2">{error}</p>}
 
       <div className="flex flex-wrap gap-3 md:col-span-2">
         <button
@@ -396,18 +394,14 @@ export default function AdminInvoicesPage() {
             </h1>
             <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
           </div>
-          <div className="flex gap-3">
-            <Link
-              href="/admin"
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+          <div className="flex flex-wrap gap-3">
+            <Link href="/admin" className={navLink}>
               Projets
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+            <Link href="/admin/messages" className={navLink}>
+              Messages
+            </Link>
+            <button type="button" onClick={handleLogout} className={navLink}>
               Se déconnecter
             </button>
           </div>
