@@ -1,7 +1,4 @@
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
-
-const TOKEN_KEY = "atlas_token";
+import { apiFetch } from "@/lib/http";
 
 export type User = {
   id: number;
@@ -10,17 +7,18 @@ export type User = {
   role: string;
 };
 
+// La session vit dans un cookie httpOnly : le navigateur l'envoie tout seul
+// et aucun script ne peut le lire. Ces deux fonctions sont conservées pour
+// compatibilité avec les fichiers qui les appellent encore.
 export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
-}
-
-export function setToken(token: string): void {
-  window.localStorage.setItem(TOKEN_KEY, token);
+  return null;
 }
 
 export function clearToken(): void {
-  window.localStorage.removeItem(TOKEN_KEY);
+  // Nettoie l'ancien jeton d'avant le passage au cookie, s'il reste.
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem("atlas_token");
+  }
 }
 
 async function readError(res: Response, fallback: string): Promise<string> {
@@ -34,14 +32,13 @@ async function readError(res: Response, fallback: string): Promise<string> {
 }
 
 export async function login(email: string, password: string): Promise<void> {
-  const res = await fetch(`${API_URL}/auth/login`, {
+  const res = await apiFetch("/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
   if (!res.ok) throw new Error(await readError(res, "Connexion impossible."));
-  const data = await res.json();
-  setToken(data.access_token);
+  clearToken();
 }
 
 export async function register(
@@ -49,25 +46,26 @@ export async function register(
   fullName: string,
   password: string,
 ): Promise<void> {
-  const res = await fetch(`${API_URL}/auth/register`, {
+  const res = await apiFetch("/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, full_name: fullName, password }),
   });
   if (!res.ok) throw new Error(await readError(res, "Inscription impossible."));
-  const data = await res.json();
-  setToken(data.access_token);
+  clearToken();
+}
+
+export async function logout(): Promise<void> {
+  clearToken();
+  try {
+    await apiFetch("/auth/logout", { method: "POST" });
+  } catch {
+    // le cookie expirera de toute façon
+  }
 }
 
 export async function fetchMe(): Promise<User | null> {
-  const token = getToken();
-  if (!token) return null;
-  const res = await fetch(`${API_URL}/users/me`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) {
-    clearToken();
-    return null;
-  }
+  const res = await apiFetch("/users/me");
+  if (!res.ok) return null;
   return res.json();
 }

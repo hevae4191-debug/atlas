@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import { clearToken, fetchMe, type User } from "@/lib/auth";
+import { logout, fetchMe, type User } from "@/lib/auth";
 import {
   fetchAdminTickets,
   fetchContactMessages,
@@ -43,8 +43,8 @@ export default function AdminMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogout = useCallback(() => {
-    clearToken();
+    const handleLogout = useCallback(async () => {
+    await logout();
     router.replace("/connexion");
   }, [router]);
 

@@ -1,8 +1,6 @@
 import { getToken } from "@/lib/auth";
+import { apiFetch } from "@/lib/http";
 import type { Project } from "@/data/projects";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export type AdminClient = {
   id: number;
@@ -37,16 +35,13 @@ async function readDetail(res: Response): Promise<string> {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
-  if (!token) {
-    throw new Error("Session expirée. Reconnectez-vous.");
-  }
-
   const isForm = init.body instanceof FormData;
-  const res = await fetch(`${API_URL}${path}`, {
+
+  const res = await apiFetch(path, {
     ...init,
     headers: {
       ...(isForm ? {} : { "Content-Type": "application/json" }),
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers ?? {}),
     },
   });
@@ -55,7 +50,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error("Session expirée. Reconnectez-vous.");
   }
   if (res.status === 403) {
-    throw new Error("Accès réservé aux administrateurs.");
+    throw new Error(await readDetail(res));
   }
   if (!res.ok) {
     throw new Error(await readDetail(res));

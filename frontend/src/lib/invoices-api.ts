@@ -1,7 +1,5 @@
 import { getToken } from "@/lib/auth";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { apiFetch } from "@/lib/http";
 
 export type Currency = "XOF" | "EUR" | "USD";
 
@@ -63,24 +61,18 @@ export type MyInvoices = {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
-  if (!token) {
-    throw new Error("Session expirée. Reconnectez-vous.");
-  }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await apiFetch(path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers ?? {}),
     },
   });
 
   if (res.status === 401) {
     throw new Error("Session expirée. Reconnectez-vous.");
-  }
-  if (res.status === 403) {
-    throw new Error("Accès réservé aux administrateurs.");
   }
   if (!res.ok) {
     let detail = "L'opération a échoué.";

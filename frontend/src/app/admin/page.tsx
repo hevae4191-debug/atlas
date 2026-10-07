@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { clearToken, fetchMe, type User } from "@/lib/auth";
+import { logout, fetchMe, type User } from "@/lib/auth";
 import {
   createProject,
   deleteProject,
@@ -30,8 +30,8 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogout = useCallback(() => {
-    clearToken();
+    const handleLogout = useCallback(async () => {
+    await logout();
     router.replace("/connexion");
   }, [router]);
 

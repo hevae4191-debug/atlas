@@ -1,19 +1,14 @@
 import { getToken } from "@/lib/auth";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { apiFetch } from "@/lib/http";
 
 export async function downloadFile(
   deliverableId: number,
   fileName: string,
 ): Promise<void> {
   const token = getToken();
-  if (!token) {
-    throw new Error("Session expirée. Reconnectez-vous.");
-  }
 
-  const res = await fetch(`${API_URL}/files/${deliverableId}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const res = await apiFetch(`/files/${deliverableId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
   if (res.status === 401) {

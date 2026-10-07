@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clearToken, fetchMe, type User } from "@/lib/auth";
+import { logout, fetchMe, type User } from "@/lib/auth";
 import Dashboard from "@/components/client-area/Dashboard";
 
 export default function EspaceClientPage() {
@@ -24,8 +24,8 @@ export default function EspaceClientPage() {
     };
   }, [router]);
 
-  function handleLogout() {
-    clearToken();
+  async function handleLogout() {
+    await logout();
     router.replace("/connexion");
   }
 

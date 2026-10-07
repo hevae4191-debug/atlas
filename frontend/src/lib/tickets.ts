@@ -1,7 +1,5 @@
 import { getToken } from "@/lib/auth";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { apiFetch } from "@/lib/http";
 
 export type TicketInput = {
   subject: string;
@@ -11,15 +9,12 @@ export type TicketInput = {
 
 export async function createTicket(input: TicketInput): Promise<void> {
   const token = getToken();
-  if (!token) {
-    throw new Error("Session expirée. Reconnectez-vous.");
-  }
 
-  const res = await fetch(`${API_URL}/tickets`, {
+  const res = await apiFetch("/tickets", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({
       subject: input.subject,
