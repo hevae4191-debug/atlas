@@ -38,9 +38,8 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-class TokenOut(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
+class StatusOut(BaseModel):
+    status: str = "ok"
 
 
 def set_session_cookie(response: Response, token: str) -> None:
@@ -61,7 +60,7 @@ async def register(
     request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
-) -> TokenOut:
+) -> StatusOut:
     ip = client_ip(request)
     if register_attempts.is_blocked(ip):
         raise too_many()
@@ -92,9 +91,8 @@ async def register(
             detail="Un compte existe déjà avec cet email.",
         )
     await db.refresh(user)
-    token = create_access_token(user.id)
-    set_session_cookie(response, token)
-    return TokenOut(access_token=token)
+    set_session_cookie(response, create_access_token(user.id))
+    return StatusOut()
 
 
 @router.post("/login")
@@ -103,7 +101,7 @@ async def login(
     request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
-) -> TokenOut:
+) -> StatusOut:
     email = payload.email.lower()
     key = f"{client_ip(request)}|{email}"
     if login_failures.is_blocked(key):
@@ -118,9 +116,8 @@ async def login(
         )
 
     login_failures.reset(key)
-    token = create_access_token(user.id)
-    set_session_cookie(response, token)
-    return TokenOut(access_token=token)
+    set_session_cookie(response, create_access_token(user.id))
+    return StatusOut()
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
