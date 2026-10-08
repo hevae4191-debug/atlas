@@ -16,6 +16,9 @@ import {
 
 type Tab = "messages" | "tickets";
 
+const navLink =
+  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+
 const statusLabels: Record<TicketStatus, string> = {
   ouvert: "Ouvert",
   en_cours: "En cours",
@@ -43,7 +46,7 @@ export default function AdminMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-    const handleLogout = useCallback(async () => {
+  const handleLogout = useCallback(async () => {
     await logout();
     router.replace("/connexion");
   }, [router]);
@@ -120,24 +123,17 @@ export default function AdminMessagesPage() {
             </h1>
             <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
           </div>
-          <div className="flex gap-3">
-            <Link
-              href="/admin"
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+          <div className="flex flex-wrap gap-3">
+            <Link href="/admin" className={navLink}>
               Projets
             </Link>
-            <Link
-              href="/admin/factures"
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+            <Link href="/admin/factures" className={navLink}>
               Factures
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-full border border-border px-5 py-2 text-sm hover:border-accent"
-            >
+            <Link href="/admin/produits" className={navLink}>
+              Produits
+            </Link>
+            <button type="button" onClick={handleLogout} className={navLink}>
               Se déconnecter
             </button>
           </div>

@@ -30,7 +30,7 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-    const handleLogout = useCallback(async () => {
+  const handleLogout = useCallback(async () => {
     await logout();
     router.replace("/connexion");
   }, [router]);
@@ -133,6 +133,9 @@ export default function AdminPage() {
             </Link>
             <Link href="/admin/messages" className={navLink}>
               Messages
+            </Link>
+            <Link href="/admin/produits" className={navLink}>
+              Produits
             </Link>
             <Link href="/espace-client" className={navLink}>
               Vue client

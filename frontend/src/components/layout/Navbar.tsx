@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 
 const links = [
   { label: "Services", href: "/#services" },
+  { label: "Boutique", href: "/boutique" },
   { label: "Partenariats", href: "/#partenariats" },
   { label: "Contact", href: "/#contact" },
 ];
