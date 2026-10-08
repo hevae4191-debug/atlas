@@ -14,6 +14,7 @@ from app.routers import (
     contact,
     files,
     invoices,
+    products,
     projects,
     tickets,
     users,
@@ -67,6 +68,7 @@ app.include_router(files.router)
 app.include_router(admin_invoices.router)
 app.include_router(invoices.router)
 app.include_router(admin_inbox.router)
+app.include_router(products.router)
 
 
 @app.get("/health")
