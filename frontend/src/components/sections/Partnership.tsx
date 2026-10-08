@@ -2,10 +2,21 @@
 
 import { motion } from "framer-motion";
 
-const highlights = [
-  "Expertise en intelligence artificielle et données",
-  "Solutions techniques complémentaires à celles d'ATLAS",
-  "Une collaboration pensée pour vos projets les plus ambitieux",
+const entities = [
+  {
+    name: "HEVAE ML",
+    role: "Agence de voyage et d'accompagnement étudiant",
+    text: "Basée à Bamako, elle accompagne les projets d'études à l'étranger, de tourisme et de voyage.",
+    href: "https://hevamaliprocedure.netlify.app",
+    cta: "Découvrir HEVAE ML",
+  },
+  {
+    name: "Heva Billets",
+    role: "Plateforme de réservation de transport",
+    text: "La plateforme de réservation de billets de MMD FARAFINNA YIRIWA.",
+    href: "https://heva-billets.com",
+    cta: "Découvrir Heva Billets",
+  },
 ];
 
 export default function Partnership() {
@@ -18,52 +29,67 @@ export default function Partnership() {
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <motion.div
-        className="relative z-10 mx-auto max-w-4xl rounded-3xl border border-border bg-surface p-10 md:p-14"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-      >
-        <p className="mb-3 text-sm uppercase tracking-[0.3em] text-accent-2">
-          Partenariat
-        </p>
-        <h2 className="text-4xl font-bold tracking-tight md:text-5xl">
-          ATLAS x HEVAE ML
-        </h2>
-        <p className="mt-5 max-w-2xl text-lg text-muted">
-          ATLAS s'associe à l'agence HEVAE ML pour aller plus loin que le
-          simple site web : des solutions intelligentes, fiables et taillées
-          pour votre activité.
-        </p>
-
-        <ul className="mt-8 flex flex-col gap-3">
-          {highlights.map((item, i) => (
-            <motion.li
-              key={item}
-              className="flex items-start gap-3"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 + i * 0.12 }}
-            >
-              <span className="mt-0.5 text-accent-2">✓</span>
-              <span>{item}</span>
-            </motion.li>
-          ))}
-        </ul>
-
-        <motion.a
-          href="https://hevamaliprocedure.netlify.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-10 inline-block rounded-full bg-accent px-7 py-3 font-medium text-white"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
+      <div className="relative z-10 mx-auto max-w-5xl">
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          Découvrir HEVAE ML
-        </motion.a>
-      </motion.div>
+          <p className="mb-3 text-sm uppercase tracking-[0.3em] text-accent-2">
+            Partenariat
+          </p>
+          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">
+            ATLAS x MMD FARAFINNA YIRIWA
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
+            ATLAS est partenaire de MMD FARAFINNA YIRIWA, entreprise malienne
+            active dans la digitalisation, l&apos;agro-business, le tracking et
+            le commerce général.
+          </p>
+        </motion.div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          {entities.map((e, i) => (
+            <motion.div
+              key={e.name}
+              className="flex flex-col rounded-3xl border border-border bg-surface p-8"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.7, delay: i * 0.15, ease: "easeOut" }}
+            >
+              <p className="text-xs uppercase tracking-[0.2em] text-accent-2">
+                {e.role}
+              </p>
+              <h3 className="mt-3 text-2xl font-semibold">{e.name}</h3>
+              <p className="mt-3 flex-1 text-muted">{e.text}</p>
+              <motion.a
+                href={e.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-8 inline-block w-fit rounded-full bg-accent px-7 py-3 font-medium text-white"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                {e.cta}
+              </motion.a>
+            </motion.div>
+          ))}
+        </div>
+
+        <p className="mt-8 text-center text-sm text-muted">
+          <a
+            href="https://mmd-farafinna.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            Site officiel de MMD FARAFINNA YIRIWA
+          </a>
+        </p>
+      </div>
     </section>
   );
 }

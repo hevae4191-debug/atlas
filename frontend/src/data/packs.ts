@@ -40,7 +40,7 @@ export const packs: Pack[] = [
             "Gestion du calendrier éditorial, modération et rapport d'analyse mensuel (formules d'accompagnement)",
     ],
     options: [
-      "Développements d'architecture web complexe ou intégrations d'IA sur mesure",
+      "Développements d'architecture web complexe, sur devis",
       "Budget publicitaire dédié aux campagnes payantes (non inclus)",
       "Noms de domaine personnalisés et hébergements cloud spécifiques (hors forfait)",
       "Maintenance technique prolongée au-delà de la période de garantie offerte",
@@ -79,7 +79,7 @@ export const packs: Pack[] = [
         question:
           "Quelle est la différence entre ATLAS et l'agence partenaire HEVAE ML ?",
         answer:
-          "ATLAS prend en charge la transformation digitale, la visibilité et le développement web, tandis que HEVAE ML intervient sur les projets d'études.",
+          "ATLAS prend en charge la transformation digitale, la visibilité et le développement web. HEVAE ML est une agence de voyage et d'accompagnement étudiant, filiale de MMD FARAFINNA YIRIWA, entreprise partenaire d'ATLAS.",
       },
     ],
   },
@@ -165,7 +165,7 @@ export const packs: Pack[] = [
     ],
     options: [
       "Budget d'achat d'espace publicitaire pour la publicité payante (non inclus)",
-      "Développements d'applications complexes ou modèles d'IA sur mesure, sur devis avec notre partenaire HEVAE ML",
+      "Développements d'applications complexes, sur devis",
       "Shootings photo/vidéo physiques sur le terrain, en supplément selon la localisation",
     ],
     steps: [
