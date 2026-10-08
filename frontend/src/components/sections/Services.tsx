@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { packs } from "@/data/packs";
+import { creatives } from "@/data/creative";
 
 export default function Services() {
   return (
@@ -79,6 +80,49 @@ export default function Services() {
                   Choisir ce pack
                 </Link>
               </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div
+          className="mb-10 mt-28 text-center"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <p className="mb-3 text-sm uppercase tracking-[0.3em] text-accent-2">
+            Création et impression
+          </p>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+            Services créatifs
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-muted">
+            Logo, affiches, flyers, filtres Snapchat et impression : tout pour
+            votre communication visuelle.
+          </p>
+        </motion.div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {creatives.map((c, i) => (
+            <motion.div
+              key={c.slug}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: "easeOut" }}
+              whileHover={{ y: -6 }}
+            >
+              <Link
+                href={`/creations/${c.slug}`}
+                className="flex h-full flex-col rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent"
+              >
+                <h3 className="text-lg font-semibold">{c.name}</h3>
+                <p className="mt-2 flex-1 text-sm text-muted">{c.tagline}</p>
+                <span className="mt-5 text-sm font-medium text-accent-2">
+                  En savoir plus →
+                </span>
+              </Link>
             </motion.div>
           ))}
         </div>
