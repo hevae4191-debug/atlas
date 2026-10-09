@@ -134,7 +134,7 @@ export default function AdminPage() {
             <Link href="/admin/messages" className={navLink}>
               Messages
             </Link>
-            <Link href="/admin/temoignages" className={navLink}>Témoignages</Link><Link href="/admin/produits" className={navLink}>
+            <Link href="/admin/freelances" className={navLink}>Freelances</Link><Link href="/admin/temoignages" className={navLink}>Témoignages</Link><Link href="/admin/produits" className={navLink}>
               Produits
             </Link>
             <Link href="/espace-client" className={navLink}>

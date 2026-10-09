@@ -1,0 +1,622 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { logout, fetchMe, type User } from "@/lib/auth";
+import {
+  CATEGORIES,
+  COMMISSION_PERCENT,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  TIERS,
+  createGig,
+  deleteGig,
+  deliverOrder,
+  downloadOrderFile,
+  fetchMyGigs,
+  fetchMyOrders,
+  fetchMyProfile,
+  fetchReceivedOrders,
+  formatXOF,
+  respondOrder,
+  reviewOrder,
+  saveMyProfile,
+  updateGig,
+  validateOrder,
+  type Category,
+  type Gig,
+  type Order,
+  type Profile,
+  type Tier,
+} from "@/lib/freelance-api";
+
+const fieldClass =
+  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
+const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+const navLink =
+  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+const smallBtn =
+  "rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50";
+
+function msgOf(err: unknown, fallback: string) {
+  return err instanceof Error ? err.message : fallback;
+}
+
+function Box({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+      {children}
+    </p>
+  );
+}
+
+// ---------- Mon profil ----------
+
+function ProfileForm({
+  initial,
+  onSaved,
+}: {
+  initial: Profile | null;
+  onSaved: (p: Profile) => void;
+}) {
+  const [name, setName] = useState(initial?.display_name ?? "");
+  const [bio, setBio] = useState(initial?.bio ?? "");
+  const [skills, setSkills] = useState(initial?.skills ?? "");
+  const [city, setCity] = useState(initial?.city ?? "");
+  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      onSaved(
+        await saveMyProfile({
+          display_name: name,
+          bio,
+          skills,
+          city,
+          phone,
+        }),
+      );
+    } catch (err) {
+      setError(msgOf(err, "Enregistrement impossible."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
+      {initial && (
+        <p className="md:col-span-2 text-sm">
+          Statut :{" "}
+          <span className="font-medium">
+            {initial.status === "approved"
+              ? "Validé par ATLAS"
+              : initial.status === "pending"
+                ? "En attente de validation par ATLAS"
+                : "Refusé : contactez ATLAS"}
+          </span>
+        </p>
+      )}
+      <div>
+        <label className={labelClass}>Nom affiché</label>
+        <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} />
+      </div>
+      <div>
+        <label className={labelClass}>Ville</label>
+        <input maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} className={fieldClass} />
+      </div>
+      <div>
+        <label className={labelClass}>Téléphone / WhatsApp (visible d&apos;ATLAS seulement)</label>
+        <input required minLength={6} maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
+      </div>
+      <div>
+        <label className={labelClass}>Compétences (ex : logo, affiche, Snapchat)</label>
+        <input maxLength={250} value={skills} onChange={(e) => setSkills(e.target.value)} className={fieldClass} />
+      </div>
+      <div className="md:col-span-2">
+        <label className={labelClass}>Présentation</label>
+        <textarea rows={4} maxLength={1500} value={bio} onChange={(e) => setBio(e.target.value)} className={fieldClass} />
+      </div>
+      {error && <p className="md:col-span-2 text-sm text-red-400">{error}</p>}
+      <div className="md:col-span-2">
+        <button
+          type="submit"
+          disabled={saving}
+          className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {saving
+            ? "Enregistrement..."
+            : initial
+              ? "Enregistrer"
+              : "Envoyer ma candidature"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ---------- Mes prestations ----------
+
+type Draft = {
+  title: string;
+  description: string;
+  category: Category;
+  tier: Tier;
+  price: string;
+  delivery_days: string;
+  is_active: boolean;
+};
+const emptyDraft: Draft = {
+  title: "",
+  description: "",
+  category: "logo",
+  tier: "essentiel",
+  price: "3000",
+  delivery_days: "3",
+  is_active: true,
+};
+
+function GigsManager() {
+  const [gigs, setGigs] = useState<Gig[] | null>(null);
+  const [editing, setEditing] = useState<number | "new" | null>(null);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setGigs(await fetchMyGigs());
+    } catch (err) {
+      setError(msgOf(err, "Chargement impossible."));
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const minPrice = TIERS.find((t) => t.id === draft.tier)?.min ?? 0;
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    const payload = {
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      category: draft.category,
+      tier: draft.tier,
+      price: Math.round(Number(draft.price)),
+      delivery_days: Math.round(Number(draft.delivery_days)),
+      is_active: draft.is_active,
+    };
+    try {
+      if (editing === "new") await createGig(payload);
+      else if (typeof editing === "number") await updateGig(editing, payload);
+      setEditing(null);
+      await load();
+    } catch (err) {
+      setError(msgOf(err, "Enregistrement impossible."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove(g: Gig) {
+    if (!window.confirm(`Supprimer « ${g.title} » ?`)) return;
+    try {
+      await deleteGig(g.id);
+      await load();
+    } catch (err) {
+      setError(msgOf(err, "Suppression impossible."));
+    }
+  }
+
+  if (editing !== null) {
+    return (
+      <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <label className={labelClass}>Titre</label>
+          <input required minLength={3} maxLength={150} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className={fieldClass} />
+        </div>
+        <div className="md:col-span-2">
+          <label className={labelClass}>Description (ce qui est inclus)</label>
+          <textarea rows={4} maxLength={3000} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} className={fieldClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Catégorie</label>
+          <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as Category })} className={fieldClass}>
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass}>Niveau</label>
+          <select
+            value={draft.tier}
+            onChange={(e) => {
+              const tier = e.target.value as Tier;
+              const min = TIERS.find((t) => t.id === tier)?.min ?? 0;
+              setDraft({
+                ...draft,
+                tier,
+                price: Number(draft.price) < min ? String(min) : draft.price,
+              });
+            }}
+            className={fieldClass}
+          >
+            {TIERS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label} (dès {formatXOF(t.min)})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass}>Prix en FCFA (minimum {formatXOF(minPrice)})</label>
+          <input required type="number" min={minPrice} step={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={fieldClass} />
+          <p className="mt-1 text-xs text-muted">
+            Vous recevrez {formatXOF(Math.max(0, Number(draft.price) - Math.floor((Number(draft.price) * COMMISSION_PERCENT) / 100)))} (commission ATLAS : {COMMISSION_PERCENT} %).
+          </p>
+        </div>
+        <div>
+          <label className={labelClass}>Délai de livraison (jours)</label>
+          <input required type="number" min={1} max={60} value={draft.delivery_days} onChange={(e) => setDraft({ ...draft, delivery_days: e.target.value })} className={fieldClass} />
+        </div>
+        <label className="flex items-center gap-2 text-sm md:col-span-2">
+          <input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} />
+          Visible sur la vitrine
+        </label>
+        {error && <p className="md:col-span-2 text-sm text-red-400">{error}</p>}
+        <div className="flex gap-3 md:col-span-2">
+          <button type="submit" disabled={saving} className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white disabled:opacity-60">
+            {saving ? "Enregistrement..." : "Enregistrer"}
+          </button>
+          <button type="button" onClick={() => { setEditing(null); setError(null); }} className="rounded-full border border-border px-7 py-3 text-sm hover:border-accent">
+            Annuler
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+          Mes prestations ({gigs?.length ?? 0})
+        </h3>
+        <button type="button" onClick={() => { setDraft(emptyDraft); setEditing("new"); setError(null); }} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white">
+          Nouvelle prestation
+        </button>
+      </div>
+      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      {gigs === null ? (
+        <Box>Chargement...</Box>
+      ) : gigs.length === 0 ? (
+        <Box>Aucune prestation. Créez la première.</Box>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {gigs.map((g) => (
+            <li key={g.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">
+              <div>
+                <p className="font-medium">{g.title}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {TIERS.find((t) => t.id === g.tier)?.label} · {formatXOF(g.price)} · {g.delivery_days} j · {g.is_active ? "Visible" : "Masquée"}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button type="button" className={smallBtn} onClick={() => {
+                  setDraft({
+                    title: g.title,
+                    description: g.description,
+                    category: g.category,
+                    tier: g.tier,
+                    price: String(g.price),
+                    delivery_days: String(g.delivery_days),
+                    is_active: g.is_active,
+                  });
+                  setEditing(g.id);
+                  setError(null);
+                }}>Modifier</button>
+                <button type="button" className={smallBtn} onClick={() => remove(g)}>Supprimer</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ---------- Commandes (carte commune) ----------
+
+function Meta({ o }: { o: Order }) {
+  return (
+    <>
+      <p className="text-xs text-muted">
+        {ORDER_STATUS[o.status] ?? o.status} · {PAYMENT_STATUS[o.payment_status] ?? o.payment_status}
+      </p>
+      <p className="mt-3 whitespace-pre-wrap text-sm">{o.brief}</p>
+    </>
+  );
+}
+
+function ReceivedOrders() {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [files, setFiles] = useState<Record<number, File | null>>({});
+  const [notes, setNotes] = useState<Record<number, string>>({});
+
+  const load = useCallback(async () => {
+    try {
+      setOrders(await fetchReceivedOrders());
+    } catch (err) {
+      setError(msgOf(err, "Chargement impossible."));
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function act(id: number, fn: () => Promise<unknown>) {
+    setBusy(id);
+    setError(null);
+    try {
+      await fn();
+      await load();
+    } catch (err) {
+      setError(msgOf(err, "Action impossible."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (orders === null) return <Box>Chargement...</Box>;
+  if (orders.length === 0) return <Box>Aucune commande reçue pour l&apos;instant.</Box>;
+
+  return (
+    <div>
+      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      <ul className="flex flex-col gap-4">
+        {orders.map((o) => (
+          <li key={o.id} className="rounded-2xl border border-border bg-surface p-5">
+            <p className="font-medium">{o.gig_title} · {formatXOF(o.price)}</p>
+            <p className="text-sm text-muted">
+              Client : {o.client_name} · vous recevrez {formatXOF(o.payout)}
+            </p>
+            <Meta o={o} />
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {o.status === "demandee" && (
+                <>
+                  <button type="button" disabled={busy === o.id} className={smallBtn} onClick={() => act(o.id, () => respondOrder(o.id, true))}>Accepter</button>
+                  <button type="button" disabled={busy === o.id} className={smallBtn} onClick={() => act(o.id, () => respondOrder(o.id, false))}>Refuser</button>
+                </>
+              )}
+              {o.status === "acceptee" && o.payment_status !== "recu" && (
+                <p className="text-sm text-amber-300">
+                  En attente du paiement du client. Ne commencez qu&apos;après la confirmation d&apos;ATLAS.
+                </p>
+              )}
+              {o.status === "acceptee" && o.payment_status === "recu" && (
+                <div className="flex w-full flex-col gap-3">
+                  <input type="file" accept=".pdf,.zip,.png,.jpg,.jpeg,.webp" onChange={(e) => setFiles({ ...files, [o.id]: e.target.files?.[0] ?? null })} className="text-sm text-muted" />
+                  <input placeholder="Message pour le client (facultatif)" maxLength={1000} value={notes[o.id] ?? ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })} className={fieldClass} />
+                  <button
+                    type="button"
+                    disabled={busy === o.id || !files[o.id]}
+                    className={`${smallBtn} w-fit`}
+                    onClick={() => {
+                      const f = files[o.id];
+                      if (f) act(o.id, () => deliverOrder(o.id, f, notes[o.id] ?? ""));
+                    }}
+                  >
+                    {busy === o.id ? "Envoi..." : "Livrer le fichier"}
+                  </button>
+                  <p className="text-xs text-muted">PDF, ZIP, PNG, JPEG ou WebP, 25 Mo maximum.</p>
+                </div>
+              )}
+              {o.has_file && (
+                <p className="text-sm text-muted">Livré : {o.delivery_name}</p>
+              )}
+              {o.rating !== null && (
+                <p className="text-sm">Avis du client : {o.rating}/5 {o.review ? `« ${o.review} »` : ""}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MyOrders() {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [rating, setRating] = useState<Record<number, number>>({});
+  const [review, setReview] = useState<Record<number, string>>({});
+
+  const load = useCallback(async () => {
+    try {
+      setOrders(await fetchMyOrders());
+    } catch (err) {
+      setError(msgOf(err, "Chargement impossible."));
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function act(id: number, fn: () => Promise<unknown>) {
+    setBusy(id);
+    setError(null);
+    try {
+      await fn();
+      await load();
+    } catch (err) {
+      setError(msgOf(err, "Action impossible."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (orders === null) return <Box>Chargement...</Box>;
+  if (orders.length === 0)
+    return (
+      <Box>
+        Vous n&apos;avez pas encore commandé. <Link href="/freelances" className="text-accent-2 underline">Voir les freelances</Link>
+      </Box>
+    );
+
+  return (
+    <div>
+      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      <ul className="flex flex-col gap-4">
+        {orders.map((o) => (
+          <li key={o.id} className="rounded-2xl border border-border bg-surface p-5">
+            <p className="font-medium">{o.gig_title} · {formatXOF(o.price)}</p>
+            <p className="text-sm text-muted">Freelance : {o.freelancer_name}</p>
+            <Meta o={o} />
+            {o.status === "acceptee" && o.payment_status === "a_payer" && (
+              <p className="mt-3 text-sm text-amber-300">
+                Le freelance a accepté. ATLAS vous contactera pour le paiement.
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {o.has_file && (
+                <button type="button" className={smallBtn} onClick={() => act(o.id, () => downloadOrderFile(o.id, o.delivery_name ?? "livraison"))}>
+                  Télécharger la livraison
+                </button>
+              )}
+              {o.status === "livree" && (
+                <button type="button" disabled={busy === o.id} className={smallBtn} onClick={() => act(o.id, () => validateOrder(o.id))}>
+                  Valider la livraison
+                </button>
+              )}
+            </div>
+            {o.delivery_note && <p className="mt-3 text-sm text-muted">Message du freelance : {o.delivery_note}</p>}
+            {o.status === "terminee" && o.rating === null && (
+              <div className="mt-4 flex flex-col gap-3">
+                <select value={rating[o.id] ?? 5} onChange={(e) => setRating({ ...rating, [o.id]: Number(e.target.value) })} className={fieldClass}>
+                  {[5, 4, 3, 2, 1].map((n) => (<option key={n} value={n}>{n} sur 5</option>))}
+                </select>
+                <input placeholder="Votre avis (facultatif)" maxLength={1000} value={review[o.id] ?? ""} onChange={(e) => setReview({ ...review, [o.id]: e.target.value })} className={fieldClass} />
+                <button type="button" disabled={busy === o.id} className={`${smallBtn} w-fit`} onClick={() => act(o.id, () => reviewOrder(o.id, rating[o.id] ?? 5, review[o.id] ?? ""))}>
+                  Publier mon avis
+                </button>
+              </div>
+            )}
+            {o.rating !== null && <p className="mt-3 text-sm">Votre avis : {o.rating}/5</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ---------- Page ----------
+
+type Tab = "commandes" | "profil" | "prestations" | "recues";
+
+export default function EspaceFreelancePage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
+  const [tab, setTab] = useState<Tab>("commandes");
+
+  useEffect(() => {
+    let active = true;
+    fetchMe().then(async (me) => {
+      if (!active) return;
+      if (!me) {
+        router.replace("/connexion");
+        return;
+      }
+      setUser(me);
+      try {
+        const p = await fetchMyProfile();
+        if (active) setProfile(p);
+      } catch {
+        if (active) setProfile(null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  async function handleLogout() {
+    await logout();
+    router.replace("/connexion");
+  }
+
+  if (!user || profile === undefined) {
+    return (
+      <main className="flex min-h-screen items-center justify-center text-muted">
+        Chargement...
+      </main>
+    );
+  }
+
+  const approved = profile?.status === "approved";
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "commandes", label: "Mes commandes" },
+    { id: "profil", label: profile ? "Mon profil freelance" : "Devenir freelance" },
+    { id: "prestations", label: "Mes prestations" },
+    { id: "recues", label: "Commandes reçues" },
+  ];
+
+  return (
+    <main className="min-h-screen px-6 py-10">
+      <div className="mx-auto max-w-4xl">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Mon espace</h1>
+            <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/freelances" className={navLink}>Vitrine</Link>
+            <Link href="/espace-client" className={navLink}>Espace Client</Link>
+            <button type="button" onClick={handleLogout} className={navLink}>Se déconnecter</button>
+          </div>
+        </header>
+
+        <nav className="mt-10 flex flex-wrap gap-2" aria-label="Onglets">
+          {tabs.map((t) => (
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-full px-5 py-2 text-sm font-medium ${tab === t.id ? "bg-accent text-white" : "border border-border text-muted hover:text-foreground"}`}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="mt-8">
+          {tab === "commandes" && <MyOrders />}
+          {tab === "profil" && (
+            <ProfileForm key={profile?.id ?? "new"} initial={profile ?? null} onSaved={setProfile} />
+          )}
+          {tab === "prestations" &&
+            (approved ? (
+              <GigsManager />
+            ) : (
+              <Box>
+                {profile
+                  ? "Votre profil doit être validé par ATLAS avant de publier des prestations."
+                  : "Créez d'abord votre profil freelance (onglet « Devenir freelance »)."}
+              </Box>
+            ))}
+          {tab === "recues" &&
+            (profile ? <ReceivedOrders /> : <Box>Vous n&apos;avez pas de profil freelance.</Box>)}
+        </div>
+      </div>
+    </main>
+  );
+}
