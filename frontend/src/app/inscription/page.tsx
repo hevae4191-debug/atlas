@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { register } from "@/lib/auth";
+import { safeNext } from "@/lib/next-path";
 
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent";
 
-export default function InscriptionPage() {
+function InscriptionForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  const valid = safeNext(params.get("next"), "");
+  const next = valid || "/espace-client";
+  const suffix = valid ? `?next=${encodeURIComponent(valid)}` : "";
+  const isFreelance = valid === "/espace-freelance";
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +29,7 @@ export default function InscriptionPage() {
     setLoading(true);
     try {
       await register(email, fullName, password);
-      router.push("/espace-client");
+      router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Inscription impossible.");
       setLoading(false);
@@ -49,10 +55,12 @@ export default function InscriptionPage() {
           ← Retour au site
         </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">
-          Créer un compte
+          {isFreelance ? "Devenir freelance" : "Créer un compte"}
         </h1>
         <p className="mt-2 text-muted">
-          Rejoignez l&apos;Espace Client ATLAS.
+          {isFreelance
+            ? "Créez votre compte, puis remplissez votre profil. ATLAS le valide avant la publication de vos prestations."
+            : "Rejoignez l'Espace Client ATLAS."}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
@@ -83,6 +91,17 @@ export default function InscriptionPage() {
             onChange={(e) => setPassword(e.target.value)}
             className={fieldClass}
           />
+          <p className="text-xs text-muted">
+            En créant un compte, vous acceptez les{" "}
+            <Link href="/legal/conditions" className="underline">
+              conditions d&apos;utilisation
+            </Link>{" "}
+            et la{" "}
+            <Link href="/legal/confidentialite" className="underline">
+              politique de confidentialité
+            </Link>
+            .
+          </p>
           {error && <p className="text-sm text-red-400">{error}</p>}
           <motion.button
             type="submit"
@@ -97,11 +116,22 @@ export default function InscriptionPage() {
 
         <p className="mt-6 text-center text-sm text-muted">
           Déjà un compte ?{" "}
-          <Link href="/connexion" className="text-accent-2 hover:underline">
+          <Link
+            href={`/connexion${suffix}`}
+            className="text-accent-2 hover:underline"
+          >
             Se connecter
           </Link>
         </p>
       </motion.div>
     </main>
+  );
+}
+
+export default function InscriptionPage() {
+  return (
+    <Suspense fallback={null}>
+      <InscriptionForm />
+    </Suspense>
   );
 }

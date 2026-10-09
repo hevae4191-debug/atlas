@@ -40,7 +40,7 @@ export default function Partnership() {
           <p className="mb-3 text-sm uppercase tracking-[0.3em] text-accent-2">
             Partenariat
           </p>
-          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">
+          <h2 className="break-words text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             ATLAS x MMD FARAFINNA YIRIWA
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">

@@ -5,8 +5,8 @@ export const COMPANY = {
   email: "atlasfoundation@gmail.com",
   phone: "+223 70 51 87 51",
   manager: "A. TRAORE",
-  rccm: "", // à compléter
-  nif: "", // à compléter
+  rccm: "2010.B.05.31.015 SIKASSO",
+  nif: "031003642Y",
   host: "", // à compléter à la mise en ligne
 };
 
@@ -47,9 +47,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       },
       {
         title: "Hébergement",
-        paragraphs: [
-          `Hébergeur du site : ${show(COMPANY.host)}`,
-        ],
+        paragraphs: [`Hébergeur du site : ${show(COMPANY.host)}`],
       },
       {
         title: "Propriété intellectuelle",
@@ -94,8 +92,11 @@ export const LEGAL_DOCS: LegalDoc[] = [
         title: "Données collectées",
         items: [
           "Formulaire de contact : nom, adresse email, message, et le pack choisi s'il y en a un.",
-          "Compte client : nom, adresse email et mot de passe (conservé uniquement sous forme chiffrée, jamais en clair).",
+          "Compte : nom, adresse email et mot de passe (conservé uniquement sous forme chiffrée, jamais en clair).",
           "Espace Client : projets, étapes, livrables, factures et tickets de support qui vous concernent.",
+          "Témoignages : nom, activité facultative, note et texte, publiés uniquement avec votre accord.",
+          "Freelances : nom affiché, ville, compétences, présentation, numéro de téléphone ou WhatsApp, prestations proposées.",
+          "Commandes de la marketplace : description du besoin, fichiers livrés, statut de paiement, avis.",
           "Commandes de la boutique : elles passent par WhatsApp. Les informations que vous y envoyez sont traitées selon les conditions de WhatsApp.",
         ],
       },
@@ -105,13 +106,22 @@ export const LEGAL_DOCS: LegalDoc[] = [
           "Répondre à vos demandes de contact.",
           "Créer et gérer votre compte et votre Espace Client.",
           "Réaliser les prestations, émettre et suivre les factures.",
+          "Mettre en relation clients et freelances, suivre les commandes et les paiements.",
           "Assurer la sécurité du site (par exemple limiter les tentatives de connexion répétées).",
+        ],
+      },
+      {
+        title: "Ce qui est visible par les autres",
+        items: [
+          "Sur la vitrine des freelances : votre nom affiché, votre ville, votre présentation, vos prestations, votre note moyenne et le nombre d'avis. Votre numéro de téléphone n'est jamais affiché publiquement : seul ATLAS le voit.",
+          "Un freelance voit le nom du client qui lui passe commande, mais pas son adresse email.",
+          "Les fichiers livrés ne sont accessibles qu'au client, au freelance concerné et à l'administration d'ATLAS.",
         ],
       },
       {
         title: "Cookies",
         paragraphs: [
-          "Le site utilise un seul cookie, strictement nécessaire à la connexion à votre Espace Client. Il est inaccessible aux scripts de la page et expire au bout de 24 heures. Le site n'utilise ni cookie publicitaire ni outil de suivi publicitaire.",
+          "Le site utilise un seul cookie, strictement nécessaire à la connexion à votre compte. Il est inaccessible aux scripts de la page et expire au bout de 24 heures. Le site n'utilise ni cookie publicitaire ni outil de suivi publicitaire.",
         ],
       },
       {
@@ -123,7 +133,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       {
         title: "Durée de conservation",
         paragraphs: [
-          "[À CONFIRMER] Les messages de contact et les données de compte sont conservés le temps nécessaire à la relation commerciale, puis supprimés ou archivés selon une durée à fixer par ATLAS. Les factures sont conservées selon les obligations comptables applicables.",
+          "[À CONFIRMER] Les messages de contact et les données de compte sont conservés le temps nécessaire à la relation commerciale, puis supprimés ou archivés selon une durée à fixer par ATLAS. Les factures et les justificatifs de paiement sont conservés selon les obligations comptables applicables.",
         ],
       },
       {
@@ -151,12 +161,12 @@ export const LEGAL_DOCS: LegalDoc[] = [
     slug: "conditions",
     title: "Conditions d'utilisation",
     intro:
-      "Règles applicables à l'utilisation du site, de la boutique et de l'Espace Client ATLAS.",
+      "Règles applicables à l'utilisation du site, de la boutique, de l'Espace Client et de la marketplace de freelances ATLAS.",
     sections: [
       {
         title: "Objet",
         paragraphs: [
-          "Ces conditions encadrent l'utilisation du site ATLAS et des services proposés : packs de visibilité, services créatifs, boutique et Espace Client.",
+          "Ces conditions encadrent l'utilisation du site ATLAS et des services proposés : packs de visibilité, services créatifs, boutique, Espace Client et marketplace de freelances.",
         ],
       },
       {
@@ -174,7 +184,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         ],
       },
       {
-        title: "Espace Client",
+        title: "Compte et Espace Client",
         items: [
           "Vous êtes responsable de la confidentialité de votre mot de passe.",
           "Vous vous engagez à fournir des informations exactes.",
@@ -182,9 +192,9 @@ export const LEGAL_DOCS: LegalDoc[] = [
         ],
       },
       {
-        title: "Livrables et propriété intellectuelle",
+        title: "Livrables et propriété intellectuelle (services ATLAS)",
         paragraphs: [
-          "[À CONFIRMER] Les droits d'utilisation des créations livrées (logos, visuels, vidéos) sont transmis au client après paiement intégral, sauf accord écrit contraire. ATLAS peut citer la réalisation dans son portfolio avec l'accord du client.",
+          "[À CONFIRMER] Les droits d'utilisation des créations livrées par ATLAS (logos, visuels, vidéos) sont transmis au client après paiement intégral, sauf accord écrit contraire. ATLAS peut citer la réalisation dans son portfolio avec l'accord du client.",
         ],
       },
       {
@@ -194,9 +204,58 @@ export const LEGAL_DOCS: LegalDoc[] = [
         ],
       },
       {
+        title: "Marketplace de freelances : rôle d'ATLAS",
+        paragraphs: [
+          "La marketplace met en relation des clients avec des créatifs indépendants (designers, graphistes). Les freelances ne sont ni salariés ni représentants d'ATLAS : chacun travaille à son compte et reste responsable de ses prestations, de ses déclarations et de ses impôts.",
+          "[À VÉRIFIER avec un juriste] ATLAS intervient comme intermédiaire : elle valide les profils, encaisse le paiement du client et le reverse au freelance après validation de la livraison. Le cadre légal applicable à cette activité doit être confirmé avant ouverture au public.",
+        ],
+      },
+      {
+        title: "Marketplace : prestations, prix et commission",
+        items: [
+          "Les prestations sont proposées par niveaux : Essentiel (à partir de 3 000 FCFA), Standard (à partir de 5 000 FCFA) et Premium (à partir de 10 000 FCFA).",
+          "Le prix affiché est celui payé par le client. ATLAS prélève une commission de 5 % sur ce prix. Le freelance reçoit le reste.",
+          "Un profil freelance doit être validé par ATLAS avant de pouvoir publier. ATLAS peut refuser ou retirer un profil ou une prestation sans préavis en cas de non-respect de ces conditions.",
+        ],
+      },
+      {
+        title: "Marketplace : déroulement d'une commande",
+        items: [
+          "Le client décrit son besoin. Le freelance accepte ou refuse la commande.",
+          "Après acceptation, ATLAS contacte le client pour le paiement (Orange Money ou Moov Money, à confirmer). Le freelance ne commence le travail et ne livre qu'après confirmation du paiement par ATLAS.",
+          "Le freelance livre un fichier dans l'application. Le client examine la livraison et la valide.",
+          "[À CONFIRMER] Si le client ne réagit pas dans un délai à fixer par ATLAS après la livraison, celle-ci peut être considérée comme validée.",
+          "Après validation, ATLAS verse au freelance le prix moins la commission.",
+          "Seul le client ayant commandé peut laisser un avis, une fois la livraison validée.",
+        ],
+      },
+      {
+        title: "Marketplace : annulation, remboursement et litiges",
+        paragraphs: [
+          "[À CONFIRMER] Une commande peut être annulée par ATLAS en cas de désaccord, d'inactivité ou de non-respect des conditions. Si le paiement a déjà été encaissé, il est remboursé au client dans les conditions que fixera ATLAS. Les litiges sont d'abord traités à l'amiable par ATLAS, qui peut proposer une retouche, un remboursement partiel ou total.",
+        ],
+      },
+      {
+        title: "Marketplace : propriété intellectuelle des créations",
+        paragraphs: [
+          "Le freelance garantit que ses créations sont originales et ne violent aucun droit de tiers (images, polices, logos, marques, musiques). Il n'utilise pas de contenus protégés sans autorisation.",
+          "[À CONFIRMER avec un juriste] Les droits d'utilisation de la création livrée sont cédés au client après paiement intégral de la commande, pour les usages convenus dans la description de la prestation. Le freelance peut présenter la réalisation dans son portfolio, sauf demande contraire du client.",
+        ],
+      },
+      {
+        title: "Marketplace : contenus interdits",
+        items: [
+          "Contenus illégaux, haineux, violents, pornographiques ou portant atteinte à la dignité des personnes.",
+          "Contrefaçons et usurpation de marques ou d'identités.",
+          "Échange de coordonnées pour contourner la plateforme et éviter la commission.",
+          "Faux avis ou manipulation des notes.",
+        ],
+      },
+      {
         title: "Responsabilité",
         paragraphs: [
           "ATLAS est tenue d'une obligation de moyens. Elle ne garantit pas de résultats commerciaux précis (nombre d'abonnés, de ventes, etc.). Sa responsabilité est limitée au montant payé pour la prestation concernée, dans la mesure permise par la loi.",
+          "Pour la marketplace, ATLAS n'est pas partie au contrat de création entre le client et le freelance. Elle n'est pas responsable de la qualité artistique d'une création, mais s'engage à traiter les réclamations de bonne foi.",
         ],
       },
       {

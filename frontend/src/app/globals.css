@@ -38,3 +38,4 @@ body {
   background: var(--accent);
   color: #fff;
 }
+body { overflow-x: clip; }

@@ -1,16 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { login } from "@/lib/auth";
+import { safeNext } from "@/lib/next-path";
 
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent";
 
-export default function ConnexionPage() {
+function ConnexionForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  const valid = safeNext(params.get("next"), "");
+  const next = valid || "/espace-client";
+  const suffix = valid ? `?next=${encodeURIComponent(valid)}` : "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +27,7 @@ export default function ConnexionPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push("/espace-client");
+      router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Connexion impossible.");
       setLoading(false);
@@ -48,7 +53,11 @@ export default function ConnexionPage() {
           ← Retour au site
         </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">Connexion</h1>
-        <p className="mt-2 text-muted">Accédez à votre Espace Client.</p>
+        <p className="mt-2 text-muted">
+          {valid === "/espace-freelance"
+            ? "Accédez à votre espace freelance."
+            : "Accédez à votre Espace Client."}
+        </p>
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
           <input
@@ -81,11 +90,22 @@ export default function ConnexionPage() {
 
         <p className="mt-6 text-center text-sm text-muted">
           Pas encore de compte ?{" "}
-          <Link href="/inscription" className="text-accent-2 hover:underline">
+          <Link
+            href={`/inscription${suffix}`}
+            className="text-accent-2 hover:underline"
+          >
             Créer un compte
           </Link>
         </p>
       </motion.div>
     </main>
+  );
+}
+
+export default function ConnexionPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnexionForm />
+    </Suspense>
   );
 }

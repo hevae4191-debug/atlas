@@ -46,7 +46,7 @@ export default function Hero() {
         </motion.p>
 
         <motion.h1
-          className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-6xl font-bold tracking-tight text-transparent md:text-8xl"
+          className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-6xl md:text-8xl"
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
