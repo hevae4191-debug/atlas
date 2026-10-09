@@ -351,7 +351,7 @@ export default function AdminProductsPage() {
             <Link href="/admin/factures" className={navLink}>
               Factures
             </Link>
-            <Link href="/admin/messages" className={navLink}>
+            <Link href="/admin/temoignages" className={navLink}>Témoignages</Link><Link href="/admin/messages" className={navLink}>
               Messages
             </Link>
             <button type="button" onClick={handleLogout} className={navLink}>
