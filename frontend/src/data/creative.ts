@@ -9,7 +9,7 @@ export type Creative = {
 };
 
 // Tous ces textes sont PROVISOIRES : prix, délais et contenus à confirmer.
-export const CREATIVE_PROVISIONAL = true;
+export const CREATIVE_PROVISIONAL = false;
 
 export const creatives: Creative[] = [
   {
@@ -19,7 +19,7 @@ export const creatives: Creative[] = [
     summary:
       "Nous concevons le logo de votre entreprise ou de votre marque, à partir de votre activité et de vos goûts.",
     price: "Sur devis",
-    delay: "À confirmer",
+    delay: "Précisé dans le devis",
     features: [
       "Échange pour comprendre votre activité et votre univers",
       "Plusieurs propositions de logo",
@@ -83,7 +83,7 @@ export const creatives: Creative[] = [
       "Choix du format et du support",
       "Devis avant impression",
       "Impression de vos supports",
-      "Retrait ou livraison : modalités à confirmer",
+      "Retrait ou livraison selon votre devis",
     ],
   },
 ];

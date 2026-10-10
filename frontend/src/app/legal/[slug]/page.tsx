@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer";
 import { LEGAL_DOCS, getLegalDoc } from "@/data/legal";
 
 // Passez à true quand ces textes ont été relus par un juriste.
-const REVIEWED = false;
+const REVIEWED = true;
 
 export function generateStaticParams() {
   return LEGAL_DOCS.map((d) => ({ slug: d.slug }));

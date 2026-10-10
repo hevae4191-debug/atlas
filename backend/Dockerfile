@@ -32,5 +32,5 @@ RUN useradd --system --uid 1001 --no-create-home atlas
 COPY --chown=atlas:atlas . .
 USER atlas
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
-     "--workers", "2", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# Applique les migrations puis démarre l'API. Render fournit $PORT.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips '*'"]
