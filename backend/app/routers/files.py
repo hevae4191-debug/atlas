@@ -1,6 +1,5 @@
 import os
 import secrets
-from pathlib import Path
 
 from fastapi import (
     APIRouter,
@@ -12,18 +11,17 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import storage
 from app.database import get_db
 from app.deps import get_current_user, require_admin
 from app.models import Deliverable, Project, User
 
 router = APIRouter(prefix="/api/v1", tags=["files"])
 
-UPLOAD_DIR = Path(os.environ.get("UPLOAD_DIR", "/data/uploads"))
 MAX_BYTES = 50 * 1024 * 1024
 CHUNK = 1024 * 1024
 
@@ -63,14 +61,6 @@ def clean_name(raw: str) -> str:
     return name.strip()[:240]
 
 
-def safe_path(stored_name: str) -> Path:
-    base = UPLOAD_DIR.resolve()
-    path = (base / stored_name).resolve()
-    if base not in path.parents:
-        raise HTTPException(status_code=404, detail="Fichier introuvable.")
-    return path
-
-
 @router.post(
     "/admin/projects/{slug}/files",
     status_code=status.HTTP_201_CREATED,
@@ -93,15 +83,13 @@ async def upload_file(
             status_code=400,
             detail="Types acceptés : PDF, Excel (.xlsx) et ZIP.",
         )
-    kind, signature, _ = ALLOWED[ext]
+    kind, signature, mime = ALLOWED[ext]
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     stored_name = f"{secrets.token_hex(16)}{ext}"
-    path = safe_path(stored_name)
-
+    tmp = storage.temp_path()
     total = 0
     try:
-        with open(path, "wb") as out:
+        with open(tmp, "wb") as out:
             first = True
             while True:
                 chunk = await file.read(CHUNK)
@@ -123,7 +111,12 @@ async def upload_file(
                 out.write(chunk)
         if total == 0:
             raise HTTPException(status_code=400, detail="Le fichier est vide.")
+        await storage.store_from_path(stored_name, tmp, mime)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
+    try:
         position = max((d.position for d in project.deliverables), default=-1) + 1
         deliverable = Deliverable(
             project_id=project.id,
@@ -138,7 +131,7 @@ async def upload_file(
         await db.commit()
         await db.refresh(deliverable)
     except BaseException:
-        path.unlink(missing_ok=True)
+        await storage.delete(stored_name)
         raise
 
     return FileOut(
@@ -155,7 +148,7 @@ async def download_file(
     deliverable_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> FileResponse:
+) -> Response:
     not_found = HTTPException(status_code=404, detail="Fichier introuvable.")
 
     deliverable = await db.get(Deliverable, deliverable_id)
@@ -167,14 +160,10 @@ async def download_file(
     if current_user.role != "admin" and project.user_id != current_user.id:
         raise not_found
 
-    path = safe_path(deliverable.stored_name)
-    if not path.is_file():
-        raise not_found
-
-    return FileResponse(
-        path,
-        filename=deliverable.name,
+    return await storage.serve(
+        deliverable.stored_name,
         media_type=MIME_BY_KIND.get(deliverable.kind, "application/octet-stream"),
+        filename=deliverable.name,
     )
 
 
@@ -192,6 +181,5 @@ async def delete_file(
     stored_name = deliverable.stored_name
     await db.delete(deliverable)
     await db.commit()
-    if stored_name:
-        safe_path(stored_name).unlink(missing_ok=True)
+    await storage.delete(stored_name)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Deliverable, Project, Step, User
-from app.routers.files import safe_path
+from app.storage import delete_sync
 from app.routers.projects import ProjectOut, to_out
 
 router = APIRouter(
@@ -115,7 +115,7 @@ async def ensure_user_exists(db: AsyncSession, user_id: int) -> None:
 def remove_files(stored_names: list[str]) -> None:
     for name in stored_names:
         try:
-            safe_path(name).unlink(missing_ok=True)
+            delete_sync(name)
         except HTTPException:
             pass
 

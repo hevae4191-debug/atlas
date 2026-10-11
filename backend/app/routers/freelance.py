@@ -13,16 +13,15 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import storage
 from app.database import get_db
 from app.deps import get_current_user, require_admin
 from app.models import FreelancerProfile, Gig, GigOrder, User
 from app.ratelimit import RateLimiter, too_many
-from app.routers.files import UPLOAD_DIR, safe_path
 
 router = APIRouter(prefix="/api/v1/freelance", tags=["freelance"])
 
@@ -503,14 +502,13 @@ async def deliver(
             status_code=400,
             detail="Formats acceptés : PDF, ZIP, PNG, JPEG ou WebP.",
         )
-    signature, _ = DELIVERY_TYPES[ext]
+    signature, mime = DELIVERY_TYPES[ext]
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     stored = f"gig-{secrets.token_hex(16)}{ext}"
-    path = safe_path(stored)
+    tmp = storage.temp_path()
     total = 0
     try:
-        with open(path, "wb") as out:
+        with open(tmp, "wb") as out:
             first = True
             while True:
                 chunk = await file.read(CHUNK)
@@ -534,6 +532,12 @@ async def deliver(
                 out.write(chunk)
         if total == 0:
             raise HTTPException(status_code=400, detail="Le fichier est vide.")
+        await storage.store_from_path(stored, tmp, mime)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+    try:
         order.delivery_file = stored
         order.delivery_name = display_name or f"livraison{ext}"
         order.delivery_note = note.strip()[:1000]
@@ -541,7 +545,7 @@ async def deliver(
         order.delivered_at = datetime.now(timezone.utc)
         await db.commit()
     except BaseException:
-        path.unlink(missing_ok=True)
+        await storage.delete(stored)
         raise
 
     client = await db.get(User, order.client_id)
@@ -587,7 +591,7 @@ async def order_file(
     order_id: int,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
-) -> FileResponse:
+) -> Response:
     not_found = HTTPException(status_code=404, detail="Fichier introuvable.")
     order = await db.get(GigOrder, order_id)
     if (
@@ -604,14 +608,11 @@ async def order_file(
     )
     if not allowed:
         raise not_found
-    path = safe_path(order.delivery_file)
-    if not path.is_file():
-        raise not_found
     ext = os.path.splitext(order.delivery_file)[1].lower()
-    return FileResponse(
-        path,
-        filename=order.delivery_name or f"livraison{ext}",
+    return await storage.serve(
+        order.delivery_file,
         media_type=DELIVERY_TYPES.get(ext, (b"", "application/octet-stream"))[1],
+        filename=order.delivery_name or f"livraison{ext}",
     )
 
 

@@ -11,15 +11,14 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import storage
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Product
-from app.routers.files import UPLOAD_DIR, safe_path
 
 router = APIRouter(prefix="/api/v1", tags=["products"])
 
@@ -90,13 +89,9 @@ def to_out(p: Product) -> ProductOut:
     )
 
 
-def remove_image(name: str | None) -> None:
-    if not name:
-        return
-    try:
-        safe_path(name).unlink(missing_ok=True)
-    except HTTPException:
-        pass
+def image_media_type(image_name: str) -> str:
+    ext = os.path.splitext(image_name)[1].lower()
+    return MIME_BY_EXT.get(ext, "application/octet-stream")
 
 
 async def get_or_404(db: AsyncSession, product_id: int) -> Product:
@@ -125,18 +120,14 @@ async def list_public_products(
 async def product_image(
     product_id: int,
     db: AsyncSession = Depends(get_db),
-) -> FileResponse:
+) -> Response:
     product = await db.get(Product, product_id)
     if product is None or not product.is_available or not product.image_name:
         raise HTTPException(status_code=404, detail="Image introuvable.")
-    path = safe_path(product.image_name)
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="Image introuvable.")
-    ext = os.path.splitext(product.image_name)[1].lower()
-    return FileResponse(
-        path,
-        media_type=MIME_BY_EXT.get(ext, "application/octet-stream"),
-        headers={"Cache-Control": "public, max-age=300"},
+    return await storage.serve(
+        product.image_name,
+        media_type=image_media_type(product.image_name),
+        cache="public, max-age=300",
     )
 
 
@@ -159,16 +150,12 @@ async def list_all_products(
 @admin.get("/{product_id}/image")
 async def admin_product_image(
     product_id: int, db: AsyncSession = Depends(get_db)
-) -> FileResponse:
+) -> Response:
     product = await get_or_404(db, product_id)
     if not product.image_name:
         raise HTTPException(status_code=404, detail="Image introuvable.")
-    path = safe_path(product.image_name)
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="Image introuvable.")
-    ext = os.path.splitext(product.image_name)[1].lower()
-    return FileResponse(
-        path, media_type=MIME_BY_EXT.get(ext, "application/octet-stream")
+    return await storage.serve(
+        product.image_name, media_type=image_media_type(product.image_name)
     )
 
 
@@ -215,7 +202,7 @@ async def delete_product(
     old = product.image_name
     await db.delete(product)
     await db.commit()
-    remove_image(old)
+    await storage.delete(old)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -245,18 +232,17 @@ async def upload_image(
             status_code=400, detail="Formats acceptés : JPEG, PNG ou WebP."
         )
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     new_name = f"prod-{secrets.token_hex(16)}{ext}"
-    safe_path(new_name).write_bytes(data)
+    await storage.store_bytes(new_name, data, MIME_BY_EXT[ext])
 
     old = product.image_name
     product.image_name = new_name
     try:
         await db.commit()
     except BaseException:
-        safe_path(new_name).unlink(missing_ok=True)
+        await storage.delete(new_name)
         raise
-    remove_image(old)
+    await storage.delete(old)
     return to_out(product)
 
 
@@ -268,7 +254,7 @@ async def delete_image(
     old = product.image_name
     product.image_name = None
     await db.commit()
-    remove_image(old)
+    await storage.delete(old)
     return to_out(product)
 
 
