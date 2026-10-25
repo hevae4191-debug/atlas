@@ -96,6 +96,19 @@ def build_new_deliverable(position: int, d: DeliverableIn) -> Deliverable:
     )
 
 
+def update_existing_deliverable(
+    current: Deliverable, position: int, item: DeliverableIn
+) -> None:
+    """Apply editable fields without overwriting metadata for uploaded files."""
+    current.position = position
+    current.name = item.name
+    current.is_invoice = item.isInvoice
+    if not current.stored_name:
+        current.kind = item.kind
+        current.size = item.size
+        current.href = item.href
+
+
 def to_admin_out(p: Project) -> AdminProjectOut:
     return AdminProjectOut(**to_out(p).model_dump(), user_id=p.user_id)
 
@@ -192,13 +205,7 @@ async def update_project(
         if current is None:
             new_list.append(build_new_deliverable(position, item))
             continue
-        current.position = position
-        current.name = item.name
-        current.isInvoice = item.isInvoice
-        if not current.stored_name:
-            current.kind = item.kind
-            current.size = item.size
-            current.href = item.href
+        update_existing_deliverable(current, position, item)
         new_list.append(current)
 
     project.deliverables = new_list
