@@ -38,6 +38,7 @@ export default function FreelancesPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Category | "all">("all");
   const [query, setQuery] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [ordering, setOrdering] = useState<Gig | null>(null);
   const [brief, setBrief] = useState("");
   const [sending, setSending] = useState(false);
@@ -52,12 +53,17 @@ export default function FreelancesPage() {
       .then((data) => active && setGigs(data))
       .catch(() => active && setError("Impossible de charger les prestations."));
     return () => { active = false; };
-  }, [filter]);
+  }, [filter, reloadKey]);
 
   useEffect(() => {
     if (!ordering) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !sending) closeOrder();
+      if (event.key === "Escape" && !sending) {
+        setOrdering(null);
+        setBrief("");
+        setSent(false);
+        setOrderError(null);
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -203,7 +209,7 @@ export default function FreelancesPage() {
               {error ? (
                 <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-8 text-center">
                   <p role="alert" className="text-sm text-red-200">{error}</p>
-                  <button type="button" onClick={() => setFilter((current) => current)} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:text-white">Réessayer</button>
+                  <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:text-white">Réessayer</button>
                 </div>
               ) : gigs === null ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
