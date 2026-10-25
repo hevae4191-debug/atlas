@@ -185,7 +185,7 @@ export default function FreelancesPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setFilter(item.id)}
+                  onClick={() => { setError(null); setGigs(null); setFilter(item.id); }}
                   aria-pressed={filter === item.id}
                   className={`shrink-0 rounded-full border px-4 py-2.5 text-xs font-medium transition duration-200 ${
                     filter === item.id
@@ -207,7 +207,7 @@ export default function FreelancesPage() {
               {error ? (
                 <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-8 text-center">
                   <p role="alert" className="text-sm text-red-200">{error}</p>
-                  <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:text-white">Réessayer</button>
+                  <button type="button" onClick={() => { setError(null); setGigs(null); setReloadKey((key) => key + 1); }} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:text-white">Réessayer</button>
                 </div>
               ) : gigs === null ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
