@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +13,8 @@ router = APIRouter(prefix="/api/v1/contact", tags=["contact"])
 # Limite anti-spam : cinq demandes par heure et par adresse IP.
 contact_submissions = RateLimiter(max_events=5, window=60 * 60)
 
+DatabaseSession = Annotated[AsyncSession, Depends(get_db)]
+
 
 class ContactIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -22,7 +26,7 @@ class ContactIn(BaseModel):
 async def create_contact(
     payload: ContactIn,
     request: Request,
-    db: AsyncSession = Depends(get_db),
+    db: DatabaseSession,
 ) -> dict[str, str]:
     ip = client_ip(request)
     if contact_submissions.is_blocked(ip):
