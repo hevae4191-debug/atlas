@@ -45,6 +45,20 @@ body {
   color: #fff;
 }
 
+@keyframes atlas-capability-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.atlas-capability-marquee {
+  animation: atlas-capability-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.atlas-capability-marquee:hover {
+  animation-play-state: paused;
+}
+
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--accent-2);
   outline-offset: 4px;
