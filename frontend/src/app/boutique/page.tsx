@@ -49,7 +49,6 @@ export default function BoutiquePage() {
 
   useEffect(() => {
     let active = true;
-    setError(null);
     fetchPublicProducts()
       .then((data) => active && setProducts(data))
       .catch(() => active && setError("Impossible de charger la boutique pour le moment."));
@@ -115,7 +114,7 @@ export default function BoutiquePage() {
                   <span className="block text-white/40">Le bon endroit.</span>
                 </h1>
                 <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-                  Explorez notre sélection de produits. Quand un article vous intéresse, échangez directement avec l'équipe sur WhatsApp pour confirmer sa disponibilité et commander.
+                  Explorez notre sélection de produits. Quand un article vous intéresse, échangez directement avec l&apos;équipe sur WhatsApp pour confirmer sa disponibilité et commander.
                 </p>
               </div>
               <div className="relative flex min-h-44 items-center justify-center lg:justify-end">
@@ -263,9 +262,9 @@ export default function BoutiquePage() {
             transition={{ duration: 0.5 }}
           >
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-2">Besoin d'un conseil ?</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-2">Besoin d&apos;un conseil ?</p>
               <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Nous vous aidons à choisir.</h2>
-              <p className="mt-2 text-sm text-white/45">Contactez l'équipe ATLAS pour confirmer un produit ou poser vos questions.</p>
+              <p className="mt-2 text-sm text-white/45">Contactez l&apos;équipe ATLAS pour confirmer un produit ou poser vos questions.</p>
             </div>
             <a href="/#contact" className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#08080d] transition hover:-translate-y-0.5 hover:bg-white/90">
               Contacter ATLAS <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
