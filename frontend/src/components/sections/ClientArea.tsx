@@ -149,8 +149,8 @@ export default function ClientArea() {
               <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold text-white/85">Besoin d'aide ?</p>
-                    <p className="mt-1 text-[10px] text-white/40">L'équipe ATLAS reste à votre écoute.</p>
+                    <p className="text-xs font-semibold text-white/85">Besoin d&apos;aide ?</p>
+                    <p className="mt-1 text-[10px] text-white/40">L&apos;équipe ATLAS reste à votre écoute.</p>
                   </div>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-white/65"><LifeBuoy className="h-4 w-4" /></span>
                 </div>
