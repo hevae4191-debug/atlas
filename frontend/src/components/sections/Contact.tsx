@@ -22,23 +22,47 @@ function ContactForm() {
   const initialPackSlug = packs.some((p) => p.slug === packParam) ? packParam : "";
   const [packSlug, setPackSlug] = useState(initialPackSlug);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState("Impossible d\u2019envoyer le message. Réessayez.");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending");
+    setErrorMessage("Impossible d’envoyer le message. Réessayez.");
     const pack = packs.find((p) => p.slug === packSlug);
     const fullMessage = pack
-      ? `[Pack choisi : ${pack.name}]\n\n${message}`
+      ? `[Pack choisi : ${pack.name}]\\n\\n${message}`
       : message;
+
     try {
       const res = await fetch(`${API_URL}/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message: fullMessage }),
       });
-      if (!res.ok) throw new Error("Requête refusée");
+
+      if (!res.ok) {
+        let detail = "Impossible d’envoyer le message. Réessayez.";
+        try {
+          const data: unknown = await res.json();
+          if (
+            typeof data === "object" &&
+            data !== null &&
+            "detail" in data &&
+            typeof data.detail === "string"
+          ) {
+            detail = data.detail;
+          }
+        } catch {
+          // La réponse peut être vide ou ne pas contenir de JSON.
+        }
+        setErrorMessage(detail);
+        setStatus("error");
+        return;
+      }
+
       setStatus("sent");
     } catch {
+      setErrorMessage("Connexion au serveur impossible. Vérifiez votre connexion puis réessayez.");
       setStatus("error");
     }
   }
@@ -123,7 +147,7 @@ function ContactForm() {
 
       {status === "error" && (
         <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] px-4 py-3 text-sm text-red-200">
-          L&apos;envoi a échoué. Vérifiez votre connexion et réessayez.
+          {errorMessage}
         </p>
       )}
 
