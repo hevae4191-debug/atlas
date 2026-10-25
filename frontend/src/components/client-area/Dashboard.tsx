@@ -126,8 +126,6 @@ export default function Dashboard({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
     fetchProjects()
       .then((data) => {
         if (!active) return;
@@ -241,7 +239,7 @@ export default function Dashboard({
               <p className="text-red-400">{error}</p>
               <button
                 type="button"
-                onClick={() => setReloadKey((k) => k + 1)}
+                onClick={() => { setLoading(true); setError(null); setReloadKey((k) => k + 1); }}
                 className="mt-5 rounded-full border border-border px-6 py-2 text-sm hover:border-accent"
               >
                 Réessayer
