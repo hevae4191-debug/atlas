@@ -1,0 +1,110 @@
+name: atlas-staging
+
+# Environnement de préproduction LOCAL isolé.
+# Les identifiants ci-dessous sont réservés à cet environnement jetable.
+# Ne pas les réutiliser en production. Aucun .env Vercel/production n'est lu.
+
+services:
+  db-staging:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: atlas_staging
+      POSTGRES_USER: atlas_staging
+      POSTGRES_PASSWORD: local-staging-only-password
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - atlas_staging_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas_staging -d atlas_staging"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - atlas_staging_net
+    restart: unless-stopped
+
+  migrate-staging:
+    build:
+      context: ./backend
+      target: dev
+    working_dir: /app
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://atlas_staging:local-staging-only-password@db-staging:5432/atlas_staging
+      SECRET_KEY: local-staging-only-secret-change-before-any-deployment
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db-staging:
+        condition: service_healthy
+    networks:
+      - atlas_staging_net
+    restart: "no"
+
+  backend-staging:
+    build:
+      context: ./backend
+      target: dev
+    working_dir: /app
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://atlas_staging:local-staging-only-password@db-staging:5432/atlas_staging
+      SECRET_KEY: local-staging-only-secret-change-before-any-deployment
+      CORS_ORIGINS: http://localhost:3001
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./backend:/app
+      - atlas_staging_uploads:/data/uploads
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      db-staging:
+        condition: service_healthy
+      migrate-staging:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - atlas_staging_net
+    restart: unless-stopped
+
+  frontend-staging:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8001/api/v1
+      INTERNAL_API_URL: http://backend-staging:8000/api/v1
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      backend-staging:
+        condition: service_healthy
+    networks:
+      - atlas_staging_net
+    restart: unless-stopped
+
+volumes:
+  atlas_staging_pgdata:
+  atlas_staging_uploads:
+
+networks:
+  atlas_staging_net:
+    driver: bridge
