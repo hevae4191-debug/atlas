@@ -65,7 +65,7 @@ export default function Process() {
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-7 text-white/50 sm:text-base sm:leading-8">
-            Un processus simple et lisible pour garder une direction claire, valider les étapes importantes et avancer sans perdre de vue l'objectif.
+            Un processus simple et lisible pour garder une direction claire, valider les étapes importantes et avancer sans perdre de vue l&apos;objectif.
           </p>
         </motion.div>
 
