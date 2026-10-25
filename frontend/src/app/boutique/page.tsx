@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -266,9 +267,9 @@ export default function BoutiquePage() {
               <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Nous vous aidons à choisir.</h2>
               <p className="mt-2 text-sm text-white/45">Contactez l&apos;équipe ATLAS pour confirmer un produit ou poser vos questions.</p>
             </div>
-            <a href="/#contact" className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#08080d] transition hover:-translate-y-0.5 hover:bg-white/90">
+            <Link href="/#contact" className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#08080d] transition hover:-translate-y-0.5 hover:bg-white/90">
               Contacter ATLAS <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
+            </Link>
           </motion.div>
         </div>
       </main>
