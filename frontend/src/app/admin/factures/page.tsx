@@ -23,10 +23,10 @@ import {
 } from "@/lib/invoices-api";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
-const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+  "w-full rounded-xl border border-white/10 bg-[#090910] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-accent/60 focus:ring-2 focus:ring-accent/15 disabled:opacity-50";
+const labelClass = "mb-2 block text-xs font-medium text-white/50";
 const navLink =
-  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+  "rounded-full border border-white/10 bg-white/[0.02] px-4 py-2.5 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white";
 
 function InvoiceForm({
   clients,
@@ -247,7 +247,7 @@ function InvoiceForm({
         />
       </div>
 
-      {error && <p className="text-sm text-red-400 md:col-span-2">{error}</p>}
+      {error && <p className="text-sm text-red-300 md:col-span-2">{error}</p>}
 
       <div className="flex flex-wrap gap-3 md:col-span-2">
         <button
@@ -264,7 +264,7 @@ function InvoiceForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-border px-7 py-3 text-sm font-medium hover:border-accent"
+          className="rounded-full border border-white/10 px-7 py-3 text-sm font-medium hover:border-white/25"
         >
           Annuler
         </button>
@@ -363,7 +363,7 @@ export default function AdminInvoicesPage() {
 
   if (!user || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-muted">
+      <main className="flex min-h-screen items-center justify-center text-white/45">
         Chargement...
       </main>
     );
@@ -382,9 +382,9 @@ export default function AdminInvoicesPage() {
   }
 
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">
               Administration
@@ -392,7 +392,7 @@ export default function AdminInvoicesPage() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
               Gestion des factures
             </h1>
-            <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
+            <p className="mt-1 text-sm text-white/45">Connecté : {user.email}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/admin" className={navLink}>
@@ -412,7 +412,7 @@ export default function AdminInvoicesPage() {
 
         <div className="mt-10">
           {mode.kind === "form" ? (
-            <div className="rounded-2xl border border-border bg-surface p-6 md:p-8">
+            <div className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-6 md:p-8">
               <h2 className="mb-8 text-xl font-semibold">
                 {mode.invoice ? "Modifier la facture" : "Nouvelle facture"}
               </h2>
@@ -432,7 +432,7 @@ export default function AdminInvoicesPage() {
           ) : (
             <>
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-white/45">
                   Toutes les factures ({invoices.length})
                 </h2>
                 <button
@@ -447,10 +447,10 @@ export default function AdminInvoicesPage() {
                 </button>
               </div>
 
-              {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+              {error && <p className="mb-4 text-sm text-red-300">{error}</p>}
 
               {invoices.length === 0 ? (
-                <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+                <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
                   Aucune facture pour l&apos;instant.
                 </p>
               ) : (
@@ -460,16 +460,16 @@ export default function AdminInvoicesPage() {
                     return (
                       <li
                         key={inv.id}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5"
+                        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5"
                       >
                         <div className="min-w-0">
                           <p className="font-medium">
                             {inv.number} · {formatMoney(inv.amount, inv.currency)}
                           </p>
-                          <p className="mt-1 text-sm text-muted">
+                          <p className="mt-1 text-sm text-white/45">
                             {clientName(inv.user_id)} · {inv.description}
                           </p>
-                          <p className="mt-1 text-xs text-muted">
+                          <p className="mt-1 text-xs text-white/45">
                             Émise le {inv.issued_on}
                             {inv.due_on ? ` · échéance ${inv.due_on}` : ""}
                             {inv.project_title ? ` · ${inv.project_title}` : ""}
@@ -487,14 +487,14 @@ export default function AdminInvoicesPage() {
                               setError(null);
                               setMode({ kind: "form", invoice: inv });
                             }}
-                            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium hover:border-accent"
+                            className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs font-medium hover:border-white/25"
                           >
                             <Pencil className="h-4 w-4" /> Modifier
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(inv)}
-                            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium hover:border-red-400 hover:text-red-400"
+                            className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs font-medium hover:border-red-400 hover:text-red-300"
                           >
                             <Trash2 className="h-4 w-4" /> Supprimer
                           </button>

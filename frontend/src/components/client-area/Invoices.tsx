@@ -117,7 +117,6 @@ export default function Invoices() {
 
   useEffect(() => {
     let active = true;
-    setError(null);
     fetchMyInvoices()
       .then((res) => {
         if (active) setData(res);
@@ -139,7 +138,7 @@ export default function Invoices() {
         <p className="text-red-400">{error}</p>
         <button
           type="button"
-          onClick={() => setReloadKey((k) => k + 1)}
+          onClick={() => { setError(null); setReloadKey((k) => k + 1); }}
           className="mt-5 rounded-full border border-border px-6 py-2 text-sm hover:border-accent"
         >
           Réessayer
