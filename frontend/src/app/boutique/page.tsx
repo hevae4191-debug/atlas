@@ -183,7 +183,7 @@ export default function BoutiquePage() {
             {error ? (
               <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-8 text-center sm:p-12">
                 <p role="alert" className="text-sm text-red-200">{error}</p>
-                <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:border-white/30 hover:text-white">
+                <button type="button" onClick={() => { setError(null); setReloadKey((key) => key + 1); }} className="mt-5 rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70 transition hover:border-white/30 hover:text-white">
                   Réessayer
                 </button>
               </div>
