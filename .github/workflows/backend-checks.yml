@@ -37,4 +37,6 @@ jobs:
       - name: Ruff
         run: ruff check app/ratelimit.py app/routers/contact.py tests
       - name: Pytest
-        run: pytest -q tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests
