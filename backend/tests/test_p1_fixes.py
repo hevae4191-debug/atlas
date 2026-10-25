@@ -20,7 +20,7 @@ os.environ.setdefault(
 )
 os.environ.setdefault("SECRET_KEY", "unit-test-only-not-a-production-secret")
 
-from app import routers.contact as contact_router  # noqa: E402
+import app.routers.contact as contact_router  # noqa: E402
 from app.models import User  # noqa: E402
 from app.routers.admin import DeliverableIn, ProjectIn, update_project  # noqa: E402
 
