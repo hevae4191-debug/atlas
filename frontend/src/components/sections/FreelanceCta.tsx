@@ -97,7 +97,7 @@ export default function FreelanceCta() {
             </div>
 
             <ol className="relative">
-              <div aria-hidden="true" className="absolute bottom-8 left-[19px] top-8 w-px bg-gradient-to-b from-accent/80 via-white/15 to-transparent" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-8 left-[19px] top-8 w-px bg-gradient-to-b from-accent/80 via-white/15 to-transparent" />
               {steps.map((step, index) => {
                 const Icon = stepIcons[index] ?? Check;
                 return (
