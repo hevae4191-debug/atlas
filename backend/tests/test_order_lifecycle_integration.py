@@ -6,7 +6,7 @@ from fastapi.responses import Response
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
 
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.main import app
 from app.models import FreelancerProfile, Gig, GigOrder, User
 from app.routers import freelance as freelance_router
@@ -222,5 +222,6 @@ async def test_freelance_order_payment_delivery_and_review_lifecycle(
             if user_ids:
                 await db.execute(delete(User).where(User.id.in_(user_ids.values())))
             await db.commit()
+        await engine.dispose()
         order_limiter.reset(str(user_ids.get("client", "")))
         stored_files.clear()
