@@ -3,7 +3,7 @@ from fastapi import HTTPException
 
 import app.routers.freelance as freelance_router
 from app.models import FreelancerProfile, GigOrder, User
-from app.routers.freelance import client_order, freelancer_order
+from app.routers.freelance import can_access_order_file, client_order, freelancer_order
 
 
 class FakeOrderDatabase:
@@ -20,13 +20,13 @@ class FakeOrderDatabase:
         return None
 
 
-def make_user(user_id: int) -> User:
+def make_user(user_id: int, role: str = "client") -> User:
     return User(
         id=user_id,
         email=f"user{user_id}@example.com",
         full_name=f"User {user_id}",
         hashed_password="not-used-in-this-test",
-        role="client",
+        role=role,
     )
 
 
@@ -79,3 +79,14 @@ async def test_freelancer_can_access_only_orders_for_their_own_profile(monkeypat
     with pytest.raises(HTTPException) as exc:
         await freelancer_order(db, 11, make_user(7))
     assert exc.value.status_code == 404
+
+
+def test_delivery_file_access_is_limited_to_order_parties_or_admin() -> None:
+    order = make_order(order_id=10, client_id=1, profile_id=5)
+    profile = make_profile(profile_id=5, user_id=7)
+
+    assert can_access_order_file(make_user(1), order, profile) is True
+    assert can_access_order_file(make_user(7), order, profile) is True
+    assert can_access_order_file(make_user(99, role="admin"), order, profile) is True
+    assert can_access_order_file(make_user(99), order, profile) is False
+    assert can_access_order_file(make_user(7), order, None) is False
