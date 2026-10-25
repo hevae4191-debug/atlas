@@ -1,6 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
+import app.routers.freelance as freelance_router
 from app.models import FreelancerProfile, GigOrder, User
 from app.routers.freelance import client_order, freelancer_order
 
@@ -9,14 +10,9 @@ class FakeOrderDatabase:
     def __init__(
         self,
         *,
-        profile: FreelancerProfile | None = None,
         orders: dict[int, GigOrder] | None = None,
     ) -> None:
-        self.profile = profile
         self.orders = orders or {}
-
-    async def scalar(self, _statement: object) -> FreelancerProfile | None:
-        return self.profile
 
     async def get(self, model: type, object_id: int):
         if model is GigOrder:
@@ -61,18 +57,24 @@ async def test_client_can_access_only_their_own_order() -> None:
 
 
 @pytest.mark.asyncio
-async def test_freelancer_can_access_only_orders_for_their_own_profile() -> None:
+async def test_freelancer_can_access_only_orders_for_their_own_profile(monkeypatch) -> None:
     owned_profile = make_profile(profile_id=5, user_id=7)
     owned_order = make_order(order_id=10, client_id=1, profile_id=5)
     foreign_order = make_order(order_id=11, client_id=2, profile_id=6)
-    db = FakeOrderDatabase(
-        profile=owned_profile,
-        orders={10: owned_order, 11: foreign_order},
-    )
+    db = FakeOrderDatabase(orders={10: owned_order, 11: foreign_order})
+
+    async def fake_get_profile(_db: FakeOrderDatabase, user: User):
+        return owned_profile if user.id == owned_profile.user_id else None
+
+    monkeypatch.setattr(freelance_router, "get_profile", fake_get_profile)
 
     order, profile = await freelancer_order(db, 10, make_user(7))
     assert order is owned_order
     assert profile is owned_profile
+
+    with pytest.raises(HTTPException) as exc:
+        await freelancer_order(db, 10, make_user(99))
+    assert exc.value.status_code == 404
 
     with pytest.raises(HTTPException) as exc:
         await freelancer_order(db, 11, make_user(7))
