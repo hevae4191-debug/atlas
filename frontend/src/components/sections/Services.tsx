@@ -102,7 +102,7 @@ export default function Services() {
                     href={`/services/${pack.slug}`}
                     className="group/link inline-flex min-h-11 items-center justify-between rounded-full border border-white/12 px-5 py-3 text-sm font-medium text-white/80 transition hover:border-white/25 hover:bg-white/[0.04] hover:text-white"
                   >
-                    Découvrir l'offre
+                    Découvrir l&apos;offre
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" />
                   </Link>
                   <Link
@@ -138,7 +138,7 @@ export default function Services() {
               Studio créatif
             </p>
             <h3 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-              L'identité qui vous distingue.
+              L&apos;identité qui vous distingue.
             </h3>
             <p className="mt-4 max-w-md text-sm leading-7 text-white/50">
               Du premier trait au support imprimé, chaque création sert votre message et votre image.
