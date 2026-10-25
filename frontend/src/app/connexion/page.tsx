@@ -73,7 +73,7 @@ function ConnexionForm() {
                 <span className="block text-white/40">au même endroit.</span>
               </h1>
               <p className="mt-5 max-w-md text-sm leading-7 text-white/50">
-                Retrouvez vos projets, vos livrables, vos factures et vos échanges avec l'équipe ATLAS dans votre espace personnel.
+                Retrouvez vos projets, vos livrables, vos factures et vos échanges avec l&apos;équipe ATLAS dans votre espace personnel.
               </p>
               <div className="mt-8 flex flex-col gap-3 text-xs text-white/45">
                 <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-accent-2" /> Un espace lié à votre compte</span>
