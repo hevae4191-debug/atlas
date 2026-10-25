@@ -177,7 +177,7 @@ function GigsManager() {
     }
   }, []);
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const minPrice = TIERS.find((t) => t.id === draft.tier)?.min ?? 0;
@@ -363,7 +363,7 @@ function ReceivedOrders() {
     }
   }, []);
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   async function act(id: number, fn: () => Promise<unknown>) {
@@ -452,7 +452,7 @@ function MyOrders() {
     }
   }, []);
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   async function act(id: number, fn: () => Promise<unknown>) {
