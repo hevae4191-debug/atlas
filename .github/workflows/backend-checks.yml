@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "docker-compose.staging.yml"
+      - "docs/preproduction.md"
       - ".github/workflows/backend-checks.yml"
   push:
     branches: ["design/homepage-hero-premium"]
     paths:
       - "backend/**"
+      - "docker-compose.staging.yml"
+      - "docs/preproduction.md"
       - ".github/workflows/backend-checks.yml"
 
 permissions:
@@ -42,6 +46,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Validate isolated staging Compose configuration
+        working-directory: .
+        run: docker compose -f docker-compose.staging.yml config --quiet
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
