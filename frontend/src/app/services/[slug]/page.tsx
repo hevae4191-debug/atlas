@@ -95,7 +95,7 @@ export default async function PackPage({
           <section className="mt-16 sm:mt-20">
             <div className="grid gap-4 border-b border-white/[0.08] pb-6 sm:grid-cols-[1fr_0.8fr] sm:items-end">
               <div>
-                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-2">Le contenu de l'offre</p>
+                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-2">Le contenu de l&apos;offre</p>
                 <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">Ce qui est inclus.</h2>
               </div>
               <p className="text-sm leading-6 text-white/45">Chaque élément est pensé pour avancer avec méthode, de la définition du besoin à la livraison.</p>
