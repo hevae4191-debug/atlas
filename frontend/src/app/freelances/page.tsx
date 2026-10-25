@@ -47,8 +47,6 @@ export default function FreelancesPage() {
 
   useEffect(() => {
     let active = true;
-    setGigs(null);
-    setError(null);
     fetchGigs(filter === "all" ? undefined : filter)
       .then((data) => active && setGigs(data))
       .catch(() => active && setError("Impossible de charger les prestations."));
@@ -134,11 +132,11 @@ export default function FreelancesPage() {
                   La création indépendante
                 </p>
                 <h1 className="max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.05em] text-white sm:text-5xl lg:text-7xl">
-                  Le talent d'ici.
+                  Le talent d&apos;ici.
                   <span className="block text-white/40">Vos projets, en mieux.</span>
                 </h1>
                 <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-                  Trouvez des graphistes et créateurs du Mali et d'Afrique de l'Ouest pour donner vie à vos idées. Découvrez les prestations, comparez et envoyez votre brief.
+                  Trouvez des graphistes et créateurs du Mali et d&apos;Afrique de l&apos;Ouest pour donner vie à vos idées. Découvrez les prestations, comparez et envoyez votre brief.
                 </p>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <a href="#catalogue-freelances" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#0a0a10] transition hover:-translate-y-0.5 hover:bg-white/90">
@@ -202,7 +200,7 @@ export default function FreelancesPage() {
 
             <div className="mt-5 flex items-center justify-between border-b border-white/[0.08] pb-4 text-xs text-white/35">
               <p>{gigs ? `${visible.length} prestation(s)` : "Catalogue"}</p>
-              <p className="hidden sm:block">Créateurs indépendants · Afrique de l'Ouest</p>
+              <p className="hidden sm:block">Créateurs indépendants · Afrique de l&apos;Ouest</p>
             </div>
 
             <div className="mt-7">
@@ -331,9 +329,9 @@ export default function FreelancesPage() {
                   <form onSubmit={handleOrder} className="flex flex-col gap-4">
                     <label className="flex flex-col gap-2 text-xs font-medium text-white/60">
                       Décrivez votre besoin
-                      <textarea required minLength={10} maxLength={3000} rows={5} placeholder="Nom de l'entreprise, couleurs, style, texte à afficher…" value={brief} onChange={(event) => setBrief(event.target.value)} className={`${fieldClass} min-h-32 resize-y leading-6`} />
+                      <textarea required minLength={10} maxLength={3000} rows={5} placeholder="Nom de l&apos;entreprise, couleurs, style, texte à afficher…" value={brief} onChange={(event) => setBrief(event.target.value)} className={`${fieldClass} min-h-32 resize-y leading-6`} />
                     </label>
-                    <p className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 text-xs leading-5 text-white/40">Vous payez via ATLAS uniquement après l'acceptation du freelance. Il ne démarre qu'une fois le paiement reçu.</p>
+                    <p className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 text-xs leading-5 text-white/40">Vous payez via ATLAS uniquement après l&apos;acceptation du freelance. Il ne démarre qu&apos;une fois le paiement reçu.</p>
                     {orderError && <p role="alert" className="text-sm text-red-300">{orderError}</p>}
                     <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                       <button type="button" onClick={closeOrder} disabled={sending} className="rounded-full border border-white/12 px-5 py-3 text-sm text-white/60 hover:text-white disabled:opacity-40">Annuler</button>
