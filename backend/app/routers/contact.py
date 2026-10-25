@@ -1,7 +1,7 @@
 import time
 from collections import deque
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -72,8 +72,6 @@ async def create_contact(
     ip = request.client.host if request.client else "inconnu"
     email = str(payload.email).strip().lower()
     if contact_ip_attempts.is_blocked(ip) or contact_email_attempts.is_blocked(email):
-        from fastapi import HTTPException
-
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Trop de tentatives. Réessayez dans quelques minutes.",
