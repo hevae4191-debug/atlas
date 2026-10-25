@@ -134,7 +134,7 @@ export default function Testimonials() {
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.035] text-accent-2"><Quote className="h-5 w-5" /></span>
             <h3 className="mt-4 text-lg font-semibold text-white">Votre expérience compte.</h3>
-            <p className="mt-2 max-w-md text-sm leading-6 text-white/45">Les premiers témoignages clients apparaîtront ici après leur validation. Nous ne publions pas d'avis inventés.</p>
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/45">Les premiers témoignages clients apparaîtront ici après leur validation. Nous ne publions pas d&apos;avis inventés.</p>
           </motion.div>
         )}
 
@@ -151,7 +151,7 @@ export default function Testimonials() {
 
           {done && (
             <p className="max-w-xl rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.05] p-5 text-sm leading-6 text-emerald-100/80">
-              Merci ! Votre témoignage a été transmis et sera publié après validation par l'équipe ATLAS.
+              Merci ! Votre témoignage a été transmis et sera publié après validation par l&apos;équipe ATLAS.
             </p>
           )}
 
@@ -184,7 +184,7 @@ export default function Testimonials() {
               </label>
               <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-white/45">
                 <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-violet-400" />
-                J'accepte que mon nom et mon témoignage soient publiés sur le site ATLAS.
+                J&apos;accepte que mon nom et mon témoignage soient publiés sur le site ATLAS.
               </label>
               {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
