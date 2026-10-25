@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Mail, MapPin, Phone, Send, Sparkles } from "lucide-react";
@@ -19,12 +19,9 @@ function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [packSlug, setPackSlug] = useState("");
+  const initialPackSlug = packs.some((p) => p.slug === packParam) ? packParam : "";
+  const [packSlug, setPackSlug] = useState(initialPackSlug);
   const [status, setStatus] = useState<Status>("idle");
-
-  useEffect(() => {
-    if (packs.some((p) => p.slug === packParam)) setPackSlug(packParam);
-  }, [packParam]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,7 +55,7 @@ function ContactForm() {
         </span>
         <h3 className="mt-5 text-xl font-semibold text-white">Message envoyé</h3>
         <p className="mt-2 max-w-sm text-sm leading-6 text-white/50">
-          Merci de nous avoir contactés. Votre demande a bien été transmise à l'équipe ATLAS.
+          Merci de nous avoir contactés. Votre demande a bien été transmise à l&apos;équipe ATLAS.
         </p>
       </motion.div>
     );
@@ -126,7 +123,7 @@ function ContactForm() {
 
       {status === "error" && (
         <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] px-4 py-3 text-sm text-red-200">
-          L'envoi a échoué. Vérifiez votre connexion et réessayez.
+          L&apos;envoi a échoué. Vérifiez votre connexion et réessayez.
         </p>
       )}
 
