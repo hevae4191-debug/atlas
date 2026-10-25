@@ -1,8 +1,7 @@
 import re
 import secrets
 import unicodedata
-from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field, field_validator
@@ -12,14 +11,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.deps import require_admin
 from app.models import Deliverable, Project, Step, User
-from app.storage import delete_sync
 from app.routers.projects import ProjectOut, to_out
+from app.storage import delete_sync
 
 router = APIRouter(
     prefix="/api/v1/admin",
     tags=["admin"],
     dependencies=[Depends(require_admin)],
 )
+
+DatabaseSession = Annotated[AsyncSession, Depends(get_db)]
 
 
 class ClientOut(BaseModel):
@@ -54,7 +55,7 @@ class DeliverableIn(BaseModel):
     @field_validator("href")
     @classmethod
     def href_must_be_http(cls, v: str | None) -> str | None:
-        if v and not (v.startswith("https://") or v.startswith("http://")):
+        if v and not v.startswith(("https://", "http://")):
             raise ValueError("Le lien doit commencer par http:// ou https://")
         return v or None
 
@@ -134,7 +135,7 @@ def remove_files(stored_names: list[str]) -> None:
 
 
 @router.get("/clients")
-async def list_clients(db: AsyncSession = Depends(get_db)) -> list[ClientOut]:
+async def list_clients(db: DatabaseSession) -> list[ClientOut]:
     result = await db.scalars(
         select(User).where(User.role == "client").order_by(User.full_name)
     )
@@ -143,7 +144,7 @@ async def list_clients(db: AsyncSession = Depends(get_db)) -> list[ClientOut]:
 
 @router.get("/projects")
 async def list_all_projects(
-    db: AsyncSession = Depends(get_db),
+    db: DatabaseSession,
 ) -> list[AdminProjectOut]:
     result = await db.scalars(select(Project).order_by(Project.id))
     return [to_admin_out(p) for p in result]
@@ -151,7 +152,7 @@ async def list_all_projects(
 
 @router.post("/projects", status_code=status.HTTP_201_CREATED)
 async def create_project(
-    payload: ProjectIn, db: AsyncSession = Depends(get_db)
+    payload: ProjectIn, db: DatabaseSession
 ) -> AdminProjectOut:
     await ensure_user_exists(db, payload.user_id)
     project = Project(
@@ -176,7 +177,7 @@ async def create_project(
 
 @router.put("/projects/{slug}")
 async def update_project(
-    slug: str, payload: ProjectIn, db: AsyncSession = Depends(get_db)
+    slug: str, payload: ProjectIn, db: DatabaseSession
 ) -> AdminProjectOut:
     project = await get_project_or_404(db, slug)
     await ensure_user_exists(db, payload.user_id)
@@ -215,7 +216,7 @@ async def update_project(
 
 
 @router.delete("/projects/{slug}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_project(slug: str, db: AsyncSession = Depends(get_db)) -> Response:
+async def delete_project(slug: str, db: DatabaseSession) -> Response:
     project = await get_project_or_404(db, slug)
     stored = [d.stored_name for d in project.deliverables if d.stored_name]
     await db.delete(project)
