@@ -96,8 +96,9 @@ export default function FreelanceCta() {
               <span className="hidden text-xs text-white/25 sm:block">5 étapes</span>
             </div>
 
-            <ol className="relative">
+            <div className="relative">
               <span aria-hidden="true" className="pointer-events-none absolute bottom-8 left-[19px] top-8 w-px bg-gradient-to-b from-accent/80 via-white/15 to-transparent" />
+              <ol className="relative"> 
               {steps.map((step, index) => {
                 const Icon = stepIcons[index] ?? Check;
                 return (
@@ -119,7 +120,8 @@ export default function FreelanceCta() {
                   </motion.li>
                 );
               })}
-            </ol>
+              </ol>
+            </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-white/40">
               <span className="flex items-center gap-2"><Check className="h-4 w-4 text-accent-2" /> Profil vérifié avant publication</span>
