@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/http";
+import { triggerBlobDownload } from "@/lib/download";
 
 export type Category = "logo" | "affiche" | "flyer" | "snapchat" | "autre";
 export type Tier = "essentiel" | "standard" | "premium";
@@ -177,14 +178,7 @@ export async function downloadOrderFile(id: number, name: string) {
   const res = await apiFetch(`/freelance/orders/${id}/file`);
   if (res.status === 401) throw new Error("Session expirée. Reconnectez-vous.");
   if (!res.ok) throw new Error("Téléchargement impossible.");
-  const url = URL.createObjectURL(await res.blob());
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  triggerBlobDownload(await res.blob(), name);
 }
 
 // Administration
