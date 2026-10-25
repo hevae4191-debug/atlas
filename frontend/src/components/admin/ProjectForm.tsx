@@ -15,9 +15,9 @@ import type {
 } from "@/data/projects";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
+  "w-full rounded-xl border border-white/10 bg-[#090910] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-accent/60 focus:ring-2 focus:ring-accent/15 disabled:opacity-50";
 
-const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+const labelClass = "mb-2 block text-xs font-medium text-white/50";
 
 type StepForm = { title: string; status: StepStatus; progress: number };
 type DeliverableForm = {
@@ -162,11 +162,11 @@ export default function ProjectForm({
   }
 
   const sectionTitle =
-    "mb-4 text-sm font-semibold uppercase tracking-wider text-muted";
+    "mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40";
   const addButton =
-    "inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium hover:border-accent disabled:opacity-60";
+    "inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-4 py-2.5 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white disabled:opacity-60";
   const removeButton =
-    "shrink-0 rounded-lg p-2 text-muted transition-colors hover:text-red-400";
+    "shrink-0 rounded-lg p-2 text-white/40 transition-colors hover:bg-red-400/10 hover:text-red-300";
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-10">
@@ -368,7 +368,7 @@ export default function ProjectForm({
           {deliverables.map((d, i) => (
             <div
               key={d.id ?? `new-${i}`}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-3"
             >
               {d.hasFile && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">
@@ -426,7 +426,7 @@ export default function ProjectForm({
                   className={`${fieldClass} min-w-[14rem] flex-1`}
                 />
               )}
-              <label className="flex items-center gap-2 text-xs text-muted">
+              <label className="flex items-center gap-2 text-xs text-white/40">
                 <input
                   type="checkbox"
                   checked={d.isInvoice}
@@ -501,21 +501,21 @@ export default function ProjectForm({
           )}
         </div>
         {!initial && (
-          <p className="mt-3 text-xs text-muted">
+          <p className="mt-3 text-xs text-white/40">
             Pour déposer des fichiers, créez d&apos;abord le projet, puis
             modifiez-le.
           </p>
         )}
         {uploadError && (
-          <p className="mt-3 text-sm text-red-400">{uploadError}</p>
+          <p className="mt-3 text-sm text-red-300">{uploadError}</p>
         )}
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-3 text-xs text-white/40">
           PDF, Excel (.xlsx) ou ZIP, 50 Mo maximum. Retirer un livrable avec
           fichier puis enregistrer supprime définitivement le fichier.
         </p>
       </section>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-300">{error}</p>}
 
       <div className="flex flex-wrap gap-3">
         <button
@@ -532,7 +532,7 @@ export default function ProjectForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-border px-7 py-3 text-sm font-medium hover:border-accent"
+          className="rounded-full border border border-white/10 px-6 py-3 text-sm font-medium text-white/65 transition hover:border-white/25 hover:text-white"
         >
           Annuler
         </button>
