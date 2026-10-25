@@ -61,6 +61,11 @@ def clean_name(raw: str) -> str:
     return name.strip()[:240]
 
 
+def can_access_project_file(current_user: User, project: Project) -> bool:
+    """Only administrators and the owning client may access project files."""
+    return current_user.role == "admin" or project.user_id == current_user.id
+
+
 @router.post(
     "/admin/projects/{slug}/files",
     status_code=status.HTTP_201_CREATED,
@@ -157,7 +162,7 @@ async def download_file(
     project = await db.get(Project, deliverable.project_id)
     if project is None:
         raise not_found
-    if current_user.role != "admin" and project.user_id != current_user.id:
+    if not can_access_project_file(current_user, project):
         raise not_found
 
     return await storage.serve(
