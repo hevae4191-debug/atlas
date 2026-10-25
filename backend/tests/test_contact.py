@@ -42,6 +42,14 @@ def test_contact_form_is_limited_to_five_valid_submissions() -> None:
         # Invalid payloads are rejected before consuming a valid submission.
         invalid = client.post("/api/v1/contact", json={**payload, "email": "invalid"})
         assert invalid.status_code == 422
+        blank_message = client.post(
+            "/api/v1/contact", json={**payload, "message": "   "}
+        )
+        assert blank_message.status_code == 422
+        blank_name = client.post(
+            "/api/v1/contact", json={**payload, "name": "   "}
+        )
+        assert blank_name.status_code == 422
 
         for _ in range(5):
             response = client.post("/api/v1/contact", json=payload)
