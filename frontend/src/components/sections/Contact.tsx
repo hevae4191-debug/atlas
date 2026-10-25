@@ -229,7 +229,7 @@ export default function Contact() {
             <div className="mb-8 flex items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
               <div>
                 <p className="text-sm font-semibold text-white">Parlons de votre projet</p>
-                <p className="mt-1 text-xs text-white/40">Les champs marqués sont nécessaires pour nous contacter.</p>
+                <p className="mt-1 text-xs text-white/40">Complétez les informations ci-dessous et décrivez votre besoin.</p>
               </div>
               <span className="hidden rounded-full border border-white/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.15em] text-white/35 sm:inline-flex">Nouveau projet</span>
             </div>
