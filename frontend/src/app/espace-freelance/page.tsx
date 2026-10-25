@@ -32,12 +32,12 @@ import {
 } from "@/lib/freelance-api";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-50";
-const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+  "w-full rounded-xl border border-white/10 bg-[#090910] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-accent/60 focus:ring-2 focus:ring-accent/15 disabled:opacity-50";
+const labelClass = "mb-2 block text-xs font-medium text-white/50";
 const navLink =
-  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+  "rounded-full border border-white/10 bg-white/[0.02] px-4 py-2.5 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white";
 const smallBtn =
-  "rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50";
+  "rounded-full border border-white/10 px-4 py-2 text-xs font-medium text-white/60 transition hover:border-white/25 hover:text-white disabled:opacity-50";
 
 function msgOf(err: unknown, fallback: string) {
   return err instanceof Error ? err.message : fallback;
@@ -45,7 +45,7 @@ function msgOf(err: unknown, fallback: string) {
 
 function Box({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+    <p className="rounded-[1.35rem] border border-white/[0.09] bg-[#0d0d14] p-6 text-center text-sm text-white/45 sm:p-8">
       {children}
     </p>
   );
@@ -123,7 +123,7 @@ function ProfileForm({
         <label className={labelClass}>Présentation</label>
         <textarea rows={4} maxLength={1500} value={bio} onChange={(e) => setBio(e.target.value)} className={fieldClass} />
       </div>
-      {error && <p className="md:col-span-2 text-sm text-red-400">{error}</p>}
+      {error && <p className="md:col-span-2 text-sm text-red-300">{error}</p>}
       <div className="md:col-span-2">
         <button
           type="submit"
@@ -261,7 +261,7 @@ function GigsManager() {
         <div>
           <label className={labelClass}>Prix en FCFA (minimum {formatXOF(minPrice)})</label>
           <input required type="number" min={minPrice} step={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={fieldClass} />
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-xs text-white/45">
             Vous recevrez {formatXOF(Math.max(0, Number(draft.price) - Math.floor((Number(draft.price) * COMMISSION_PERCENT) / 100)))} (commission ATLAS : {COMMISSION_PERCENT} %).
           </p>
         </div>
@@ -273,12 +273,12 @@ function GigsManager() {
           <input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} />
           Visible sur la vitrine
         </label>
-        {error && <p className="md:col-span-2 text-sm text-red-400">{error}</p>}
+        {error && <p className="md:col-span-2 text-sm text-red-300">{error}</p>}
         <div className="flex gap-3 md:col-span-2">
           <button type="submit" disabled={saving} className="rounded-full bg-accent px-7 py-3 text-sm font-medium text-white disabled:opacity-60">
             {saving ? "Enregistrement..." : "Enregistrer"}
           </button>
-          <button type="button" onClick={() => { setEditing(null); setError(null); }} className="rounded-full border border-border px-7 py-3 text-sm hover:border-accent">
+          <button type="button" onClick={() => { setEditing(null); setError(null); }} className="rounded-full border border-white/10 px-7 py-3 text-sm hover:border-white/25">
             Annuler
           </button>
         </div>
@@ -289,14 +289,14 @@ function GigsManager() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-white/45">
           Mes prestations ({gigs?.length ?? 0})
         </h3>
         <button type="button" onClick={() => { setDraft(emptyDraft); setEditing("new"); setError(null); }} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white">
           Nouvelle prestation
         </button>
       </div>
-      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      {error && <p className="mb-4 text-sm text-red-300">{error}</p>}
       {gigs === null ? (
         <Box>Chargement...</Box>
       ) : gigs.length === 0 ? (
@@ -304,10 +304,10 @@ function GigsManager() {
       ) : (
         <ul className="flex flex-col gap-4">
           {gigs.map((g) => (
-            <li key={g.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5">
+            <li key={g.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5">
               <div>
                 <p className="font-medium">{g.title}</p>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-sm text-white/45">
                   {TIERS.find((t) => t.id === g.tier)?.label} · {formatXOF(g.price)} · {g.delivery_days} j · {g.is_active ? "Visible" : "Masquée"}
                 </p>
               </div>
@@ -340,7 +340,7 @@ function GigsManager() {
 function Meta({ o }: { o: Order }) {
   return (
     <>
-      <p className="text-xs text-muted">
+      <p className="text-xs text-white/45">
         {ORDER_STATUS[o.status] ?? o.status} · {PAYMENT_STATUS[o.payment_status] ?? o.payment_status}
       </p>
       <p className="mt-3 whitespace-pre-wrap text-sm">{o.brief}</p>
@@ -384,12 +384,12 @@ function ReceivedOrders() {
 
   return (
     <div>
-      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      {error && <p className="mb-4 text-sm text-red-300">{error}</p>}
       <ul className="flex flex-col gap-4">
         {orders.map((o) => (
-          <li key={o.id} className="rounded-2xl border border-border bg-surface p-5">
+          <li key={o.id} className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5">
             <p className="font-medium">{o.gig_title} · {formatXOF(o.price)}</p>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-white/45">
               Client : {o.client_name} · vous recevrez {formatXOF(o.payout)}
             </p>
             <Meta o={o} />
@@ -407,7 +407,7 @@ function ReceivedOrders() {
               )}
               {o.status === "acceptee" && o.payment_status === "recu" && (
                 <div className="flex w-full flex-col gap-3">
-                  <input type="file" accept=".pdf,.zip,.png,.jpg,.jpeg,.webp" onChange={(e) => setFiles({ ...files, [o.id]: e.target.files?.[0] ?? null })} className="text-sm text-muted" />
+                  <input type="file" accept=".pdf,.zip,.png,.jpg,.jpeg,.webp" onChange={(e) => setFiles({ ...files, [o.id]: e.target.files?.[0] ?? null })} className="text-sm text-white/45" />
                   <input placeholder="Message pour le client (facultatif)" maxLength={1000} value={notes[o.id] ?? ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })} className={fieldClass} />
                   <button
                     type="button"
@@ -420,11 +420,11 @@ function ReceivedOrders() {
                   >
                     {busy === o.id ? "Envoi..." : "Livrer le fichier"}
                   </button>
-                  <p className="text-xs text-muted">PDF, ZIP, PNG, JPEG ou WebP, 25 Mo maximum.</p>
+                  <p className="text-xs text-white/45">PDF, ZIP, PNG, JPEG ou WebP, 25 Mo maximum.</p>
                 </div>
               )}
               {o.has_file && (
-                <p className="text-sm text-muted">Livré : {o.delivery_name}</p>
+                <p className="text-sm text-white/45">Livré : {o.delivery_name}</p>
               )}
               {o.rating !== null && (
                 <p className="text-sm">Avis du client : {o.rating}/5 {o.review ? `« ${o.review} »` : ""}</p>
@@ -478,12 +478,12 @@ function MyOrders() {
 
   return (
     <div>
-      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      {error && <p className="mb-4 text-sm text-red-300">{error}</p>}
       <ul className="flex flex-col gap-4">
         {orders.map((o) => (
-          <li key={o.id} className="rounded-2xl border border-border bg-surface p-5">
+          <li key={o.id} className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5">
             <p className="font-medium">{o.gig_title} · {formatXOF(o.price)}</p>
-            <p className="text-sm text-muted">Freelance : {o.freelancer_name}</p>
+            <p className="text-sm text-white/45">Freelance : {o.freelancer_name}</p>
             <Meta o={o} />
             {o.status === "acceptee" && o.payment_status === "a_payer" && (
               <p className="mt-3 text-sm text-amber-300">
@@ -502,7 +502,7 @@ function MyOrders() {
                 </button>
               )}
             </div>
-            {o.delivery_note && <p className="mt-3 text-sm text-muted">Message du freelance : {o.delivery_note}</p>}
+            {o.delivery_note && <p className="mt-3 text-sm text-white/45">Message du freelance : {o.delivery_note}</p>}
             {o.status === "terminee" && o.rating === null && (
               <div className="mt-4 flex flex-col gap-3">
                 <select value={rating[o.id] ?? 5} onChange={(e) => setRating({ ...rating, [o.id]: Number(e.target.value) })} className={fieldClass}>
@@ -560,7 +560,7 @@ export default function EspaceFreelancePage() {
 
   if (!user || profile === undefined) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-muted">
+      <main className="flex min-h-screen items-center justify-center text-white/45">
         Chargement...
       </main>
     );
@@ -575,13 +575,13 @@ export default function EspaceFreelancePage() {
   ];
 
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">Mon espace</h1>
-            <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
+            <p className="mt-1 text-sm text-white/45">Connecté : {user.email}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/freelances" className={navLink}>Vitrine</Link>
@@ -590,9 +590,9 @@ export default function EspaceFreelancePage() {
           </div>
         </header>
 
-        <nav className="mt-10 flex flex-wrap gap-2" aria-label="Onglets">
+        <nav className="mt-7 flex flex-wrap gap-2 rounded-[1.25rem] border border-white/[0.08] bg-white/[0.02] p-2" aria-label="Onglets">
           {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-full px-5 py-2 text-sm font-medium ${tab === t.id ? "bg-accent text-white" : "border border-border text-muted hover:text-foreground"}`}>
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-full px-5 py-2 text-sm font-medium ${tab === t.id ? "bg-white text-[#09090f]" : "border border-white/10 text-white/55 hover:border-white/20 hover:text-white"}`}>
               {t.label}
             </button>
           ))}
