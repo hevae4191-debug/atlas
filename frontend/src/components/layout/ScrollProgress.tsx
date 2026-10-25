@@ -15,7 +15,7 @@ export default function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       className="fixed inset-x-0 top-0 z-[100] h-[2px] origin-left bg-gradient-to-r from-accent via-violet-300 to-accent-2"
-      style={{ scaleX: reduceMotion ? 0 : scaleX }}
+      style={{ scaleX: reduceMotion ? scrollYProgress : scaleX }}
     />
   );
 }
