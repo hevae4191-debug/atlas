@@ -11,7 +11,7 @@ from fastapi.responses import Response
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
 
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.main import app
 from app.models import (
     Deliverable,
@@ -268,3 +268,4 @@ async def test_client_data_and_private_file_access_are_isolated(monkeypatch) -> 
                 delete(User).where(User.id.in_([owner_id, other_id, freelancer_id, admin_id]))
             )
             await db.commit()
+        await engine.dispose()
