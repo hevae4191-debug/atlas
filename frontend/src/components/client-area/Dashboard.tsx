@@ -26,7 +26,7 @@ function ProjectCard({
   return (
     <motion.article
       layout
-      className="rounded-2xl border border-border bg-surface"
+      className="group rounded-[1.5rem] border border-white/[0.09] bg-[#0d0d14] shadow-[0_25px_60px_-45px_rgba(0,0,0,.95)]"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
@@ -46,10 +46,10 @@ function ProjectCard({
             <h3 className="mt-2 text-lg font-semibold leading-snug">
               {project.title}
             </h3>
-            <p className="mt-1 text-sm text-muted">{project.client}</p>
+            <p className="mt-1 text-sm text-white/45">{project.client}</p>
           </div>
           <ChevronDown
-            className={`mt-1 h-5 w-5 shrink-0 text-muted transition-transform ${
+            className={`mt-1 h-5 w-5 shrink-0 text-white/45 transition-transform ${
               open ? "rotate-180" : ""
             }`}
           />
@@ -60,7 +60,7 @@ function ProjectCard({
           {project.dates.map((d) => (
             <span
               key={d.label}
-              className="inline-flex items-center gap-2 text-xs text-muted"
+              className="inline-flex items-center gap-2 text-xs text-white/45"
             >
               <CalendarDays className="h-4 w-4" />
               {d.label} : {d.value}
@@ -69,9 +69,9 @@ function ProjectCard({
         </div>
 
         <div className="mt-5">
-          <div className="mb-2 flex justify-between text-xs text-muted">
+          <div className="mb-2 flex justify-between text-xs text-white/45">
             <span>Avancement global</span>
-            <span className="font-medium text-foreground">
+            <span className="font-medium text-white">
               {project.progress}%
             </span>
           </div>
@@ -91,13 +91,13 @@ function ProjectCard({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.35, ease: "easeInOut" }}
           >
-            <div className="border-t border-border px-6 pb-6 pt-6">
-              <h4 className="mb-5 text-sm font-semibold uppercase tracking-wider text-muted">
+            <div className="border-t border-white/[0.08] px-5 pb-6 pt-6 sm:px-6">
+              <h4 className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
                 Étapes du projet
               </h4>
               <Timeline steps={project.steps} />
 
-              <h4 className="mb-4 mt-10 text-sm font-semibold uppercase tracking-wider text-muted">
+              <h4 className="mb-4 mt-10 text-sm font-semibold uppercase tracking-wider text-white/45">
                 Livrables
               </h4>
               <Deliverables items={project.deliverables} />
@@ -171,7 +171,7 @@ export default function Dashboard({
   const isProjectFilter = filter === "actifs" || filter === "termines";
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-6 py-10">
+    <div className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-28 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
       <motion.div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/4 h-[30rem] w-[30rem] rounded-full bg-accent/15 blur-[140px]"
@@ -179,7 +179,7 @@ export default function Dashboard({
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <div className="relative z-10 mx-auto max-w-4xl">
+      <div className="relative z-10 mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">
@@ -192,14 +192,14 @@ export default function Dashboard({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2 text-sm text-foreground transition-colors hover:border-accent"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-2 text-sm text-white transition-colors hover:border-accent"
           >
             <LogOut className="h-4 w-4" />
             Se déconnecter
           </button>
         </header>
 
-        <nav className="mt-10 flex flex-wrap gap-2" aria-label="Filtres">
+        <nav className="mt-8 flex flex-wrap gap-2 rounded-[1.25rem] border border-white/[0.08] bg-white/[0.02] p-2" aria-label="Filtres">
           {filters.map((f) => {
             const active = filter === f.id;
             return (
@@ -208,7 +208,7 @@ export default function Dashboard({
                 type="button"
                 onClick={() => setFilter(f.id)}
                 className={`relative rounded-full px-5 py-2 text-sm font-medium transition-colors ${
-                  active ? "text-white" : "text-muted hover:text-foreground"
+                  active ? "text-white" : "text-white/45 hover:text-white"
                 }`}
               >
                 {active && (
@@ -231,16 +231,16 @@ export default function Dashboard({
           {filter === "factures" ? (
             <Invoices />
           ) : loading ? (
-            <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+            <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
               Chargement de vos projets...
             </p>
           ) : error ? (
-            <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+            <div className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center">
               <p className="text-red-400">{error}</p>
               <button
                 type="button"
                 onClick={() => { setLoading(true); setError(null); setReloadKey((k) => k + 1); }}
-                className="mt-5 rounded-full border border-border px-6 py-2 text-sm hover:border-accent"
+                className="mt-5 rounded-full border border-white/10 px-6 py-2 text-sm hover:border-accent"
               >
                 Réessayer
               </button>
@@ -254,20 +254,20 @@ export default function Dashboard({
               className="flex flex-col gap-10"
             >
               <section>
-                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted">
+                <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
                   Factures
                 </h2>
                 <Deliverables items={invoiceFiles} />
               </section>
               <section>
-                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted">
+                <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
                   Documents
                 </h2>
                 <Deliverables items={documents} />
               </section>
             </motion.div>
           ) : isProjectFilter && list.length === 0 ? (
-            <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+            <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
               Aucun projet dans cette catégorie.
             </p>
           ) : (
@@ -290,7 +290,7 @@ export default function Dashboard({
       <motion.button
         type="button"
         onClick={() => setSupportOpen(true)}
-        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-white shadow-[0_0_40px_-10px] shadow-accent"
+        className="fixed bottom-4 left-4 right-4 z-50 inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-accent px-5 py-3.5 text-sm font-semibold text-white shadow-[0_15px_45px_-20px_rgba(124,92,255,.95)] sm:bottom-6 sm:left-auto sm:right-6 sm:w-auto"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.97 }}
       >
