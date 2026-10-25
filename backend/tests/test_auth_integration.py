@@ -4,7 +4,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
 
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.main import app
 from app.models import User
 from app.routers.auth import login_failures, register_attempts
@@ -12,7 +12,7 @@ from app.routers.auth import login_failures, register_attempts
 
 @pytest.mark.asyncio
 async def test_register_login_logout_and_duplicate_registration() -> None:
-    email = f"auth-{uuid4().hex}@example.test"
+    email = f"auth-{uuid4().hex}@example.com"
     password = "test-password-strong-123"
     ip_key = "127.0.0.1"
     register_attempts.reset(ip_key)
@@ -81,5 +81,6 @@ async def test_register_login_logout_and_duplicate_registration() -> None:
             async with SessionLocal() as db:
                 await db.execute(delete(User).where(User.email == email))
                 await db.commit()
+            await engine.dispose()
             register_attempts.reset(ip_key)
             login_failures.reset(f"{ip_key}|{email}")
