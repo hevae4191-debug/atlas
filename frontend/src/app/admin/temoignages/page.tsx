@@ -15,9 +15,9 @@ import {
 } from "@/lib/testimonials-api";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent";
+  "w-full rounded-xl border border-white/10 bg-[#090910] px-4 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/45 focus:border-accent";
 const navLink =
-  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+  "rounded-full border border-white/10 bg-white/[0.02] px-4 py-2.5 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white";
 
 export default function AdminTestimonialsPage() {
   const router = useRouter();
@@ -118,7 +118,7 @@ export default function AdminTestimonialsPage() {
 
   if (!user || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-muted">
+      <main className="flex min-h-screen items-center justify-center text-white/45">
         Chargement...
       </main>
     );
@@ -127,9 +127,9 @@ export default function AdminTestimonialsPage() {
   const pending = items.filter((t) => !t.is_approved).length;
 
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">
               Administration
@@ -137,7 +137,7 @@ export default function AdminTestimonialsPage() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
               Témoignages
             </h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-white/45">
               {pending} en attente de validation
             </p>
           </div>
@@ -162,7 +162,7 @@ export default function AdminTestimonialsPage() {
 
         <div className="mt-10">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-white/45">
               Tous les témoignages ({items.length})
             </h2>
             <button
@@ -174,12 +174,12 @@ export default function AdminTestimonialsPage() {
             </button>
           </div>
 
-          {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+          {error && <p className="mb-4 text-sm text-red-300">{error}</p>}
 
           {adding && (
             <form
               onSubmit={handleAdd}
-              className="mb-8 grid gap-4 rounded-2xl border border-border bg-surface p-6"
+              className="mb-8 grid gap-4 rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-6"
             >
               <input
                 required
@@ -217,7 +217,7 @@ export default function AdminTestimonialsPage() {
                 onChange={(e) => setMessage(e.target.value)}
                 className={fieldClass}
               />
-              <label className="flex items-start gap-2 text-sm text-muted">
+              <label className="flex items-start gap-2 text-sm text-white/45">
                 <input
                   type="checkbox"
                   required
@@ -239,7 +239,7 @@ export default function AdminTestimonialsPage() {
           )}
 
           {items.length === 0 ? (
-            <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+            <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
               Aucun témoignage pour l&apos;instant.
             </p>
           ) : (
@@ -247,13 +247,13 @@ export default function AdminTestimonialsPage() {
               {items.map((t) => (
                 <li
                   key={t.id}
-                  className="rounded-2xl border border-border bg-surface p-5"
+                  className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-medium">{t.author_name}</p>
                       {t.author_role && (
-                        <p className="text-sm text-muted">{t.author_role}</p>
+                        <p className="text-sm text-white/45">{t.author_role}</p>
                       )}
                       <div className="mt-2">
                         <Stars n={t.rating} />
@@ -274,14 +274,14 @@ export default function AdminTestimonialsPage() {
                     <button
                       type="button"
                       onClick={() => toggle(t)}
-                      className="rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent"
+                      className="rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium hover:border-white/25"
                     >
                       {t.is_approved ? "Masquer" : "Publier"}
                     </button>
                     <button
                       type="button"
                       onClick={() => remove(t)}
-                      className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-red-400 hover:text-red-400"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium hover:border-red-400 hover:text-red-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Supprimer
                     </button>
