@@ -1,5 +1,5 @@
-from app.ratelimit import RateLimiter
 import app.ratelimit as ratelimit_module
+from app.ratelimit import RateLimiter
 
 
 def test_limiter_blocks_after_maximum_events(monkeypatch) -> None:
