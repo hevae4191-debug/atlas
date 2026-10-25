@@ -72,7 +72,7 @@ function InscriptionForm() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-2/20 bg-accent-2/[0.07] text-accent-2"><Sparkles className="h-5 w-5" /></span>
               <h1 className="mt-7 max-w-xl text-5xl font-semibold leading-[1.02] tracking-[-0.05em] text-white xl:text-6xl">
                 Rejoignez
-                <span className="block text-white/40">l'écosystème ATLAS.</span>
+                <span className="block text-white/40">l&apos;écosystème ATLAS.</span>
               </h1>
               <p className="mt-5 max-w-md text-sm leading-7 text-white/50">
                 {isFreelance
@@ -125,11 +125,11 @@ function InscriptionForm() {
               <label className="flex flex-col gap-2 text-xs font-medium text-white/60">
                 Mot de passe
                 <input type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder="8 caractères minimum" value={password} onChange={(event) => setPassword(event.target.value)} className={fieldClass} />
-                <span className="text-[10px] leading-5 text-white/30">Choisissez un mot de passe d'au moins 8 caractères.</span>
+                <span className="text-[10px] leading-5 text-white/30">Choisissez un mot de passe d&apos;au moins 8 caractères.</span>
               </label>
               <p className="text-[11px] leading-5 text-white/35">
                 En créant un compte, vous acceptez les{" "}
-                <Link href="/legal/conditions" className="text-white/65 underline underline-offset-4 hover:text-white">conditions d'utilisation</Link>
+                <Link href="/legal/conditions" className="text-white/65 underline underline-offset-4 hover:text-white">conditions d&apos;utilisation</Link>
                 {" "}et la{" "}
                 <Link href="/legal/confidentialite" className="text-white/65 underline underline-offset-4 hover:text-white">politique de confidentialité</Link>.
               </p>
