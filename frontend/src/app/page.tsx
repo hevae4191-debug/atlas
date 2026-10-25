@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
+import CapabilityMarquee from "@/components/sections/CapabilityMarquee";
 import Services from "@/components/sections/Services";
 import Process from "@/components/sections/Process";
 import ClientArea from "@/components/sections/ClientArea";
@@ -46,6 +47,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <CapabilityMarquee />
         <Services />
         <Process />
         <ClientArea />
