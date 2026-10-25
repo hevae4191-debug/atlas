@@ -194,7 +194,7 @@ async def update_project(
             continue
         current.position = position
         current.name = item.name
-        current.isInvoice = item.isInvoice
+        current.is_invoice = item.isInvoice
         if not current.stored_name:
             current.kind = item.kind
             current.size = item.size
