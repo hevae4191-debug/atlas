@@ -22,7 +22,7 @@ const features = [
     icon: FileText,
     number: "02",
     title: "Livrables",
-    text: "Téléchargez vos fichiers dès qu'ils sont prêts.",
+    text: "Téléchargez vos fichiers dès qu&apos;ils sont prêts.",
   },
   {
     icon: Receipt,
@@ -34,7 +34,7 @@ const features = [
     icon: LifeBuoy,
     number: "04",
     title: "Support",
-    text: "Ouvrez un ticket et écrivez directement à l'équipe ATLAS.",
+    text: "Ouvrez un ticket et écrivez directement à l&apos;équipe ATLAS.",
   },
 ];
 
