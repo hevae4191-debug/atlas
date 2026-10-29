@@ -742,7 +742,7 @@ export default function EspaceFreelancePage() {
           {tab === "overview" && <FreelanceOverview profile={profile} approved={approved} onNavigate={setTab} />}
           {tab === "atelier" && <FreelanceStudio />}
           {tab === "portfolio" && <PortfolioManager />}
-          {tab === "commandes" && <MyOrders />}
+          {tab === "commandes" && <MyOrders userId={user.id} />}
           {tab === "profil" && (
             <ProfileForm key={profile?.id ?? "new"} initial={profile ?? null} onSaved={setProfile} />
           )}
@@ -757,7 +757,7 @@ export default function EspaceFreelancePage() {
               </Box>
             ))}
           {tab === "recues" &&
-            (profile ? <ReceivedOrders /> : <Box>Vous n&apos;avez pas de profil freelance.</Box>)}
+            (profile ? <ReceivedOrders userId={user.id} /> : <Box>Vous n&apos;avez pas de profil freelance.</Box>)}
         </div>
       </div>
     </main>
