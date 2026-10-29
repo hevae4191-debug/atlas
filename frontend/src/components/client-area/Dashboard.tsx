@@ -14,6 +14,7 @@ import Timeline from "./Timeline";
 import Deliverables from "./Deliverables";
 import SupportModal from "./SupportModal";
 import Invoices from "./Invoices";
+import WorkspaceRail from "@/components/workspace/WorkspaceRail";
 
 type View = "overview" | "discover" | "marketplace-orders" | "projects" | "invoices" | "files" | "profile";
 const panel = "rounded-[1.6rem] border border-white/[0.09] bg-[#0d0d14]/90 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)]";
@@ -72,7 +73,8 @@ export default function Dashboard({ user: initialUser, onLogout }: { user: User;
   const nav:{id:View;label:string;icon:typeof LayoutDashboard}[]=[
     {id:"overview",label:"Vue d’ensemble",icon:LayoutDashboard},{id:"discover",label:"Trouver un freelance",icon:Compass},{id:"marketplace-orders",label:"Commandes freelance",icon:BriefcaseBusiness},{id:"projects",label:"Mes projets",icon:FolderKanban},{id:"invoices",label:"Factures",icon:FileText},{id:"files",label:"Mes fichiers",icon:BriefcaseBusiness},{id:"profile",label:"Mon profil",icon:UserRound}
   ];
-  return <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-4 pb-28 pt-20 sm:px-8 sm:pt-24 lg:px-10">
+  return <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-4 pb-28 pt-20 sm:px-8 sm:pt-24 lg:pl-28 lg:pr-10">
+    <WorkspaceRail mode="client" items={nav.map(({id,label,icon})=>({id,label,icon}))} active={view} initials={user.full_name.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()} onSelect={(id)=>setView(id as View)} />
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><div className="atlas-ambient-blob absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[130px]"/><div className="atlas-ambient-blob-delay absolute -left-24 top-[35%] h-[24rem] w-[24rem] rounded-full bg-accent-2/10 blur-[120px]"/><div className="atlas-ambient-grid absolute inset-0 opacity-20"/></div>
     <div className="relative z-10 mx-auto max-w-7xl">
       <header className={panel+" relative isolate overflow-hidden bg-gradient-to-br from-[#1b1731] via-[#0d0d14] to-[#0d1822] p-6 sm:p-8 lg:p-10"}>
