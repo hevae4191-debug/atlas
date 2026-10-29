@@ -744,6 +744,77 @@ async def order_file(
     )
 
 
+
+# ---------- Conversation liée à une commande ----------
+
+
+class MessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=3000)
+
+
+class MessageOut(BaseModel):
+    id: int
+    order_id: int
+    sender_id: int
+    sender_name: str
+    body: str
+    created_at: datetime
+
+
+async def accessible_order(
+    order_id: int, db: AsyncSession, user: User
+) -> tuple[GigOrder, FreelancerProfile]:
+    order = await db.get(GigOrder, order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Commande introuvable.")
+    profile = await db.get(FreelancerProfile, order.profile_id)
+    if profile is None or (user.role != "admin" and order.client_id != user.id and profile.user_id != user.id):
+        raise HTTPException(status_code=404, detail="Commande introuvable.")
+    return order, profile
+
+
+@router.get("/orders/{order_id}/messages")
+async def list_order_messages(
+    order_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[MessageOut]:
+    order, profile = await accessible_order(order_id, db, user)
+    rows = (await db.execute(
+        select(OrderMessage, User)
+        .join(User, OrderMessage.sender_id == User.id)
+        .where(OrderMessage.order_id == order.id)
+        .order_by(OrderMessage.created_at.asc(), OrderMessage.id.asc())
+        .limit(300)
+    )).all()
+    return [
+        MessageOut(id=m.id, order_id=m.order_id, sender_id=m.sender_id,
+                   sender_name=u.full_name, body=m.body, created_at=m.created_at)
+        for m, u in rows
+    ]
+
+
+@router.post("/orders/{order_id}/messages", status_code=status.HTTP_201_CREATED)
+async def send_order_message(
+    order_id: int,
+    payload: MessageIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MessageOut:
+    order, profile = await accessible_order(order_id, db, user)
+    if order.status in ("terminee", "annulee", "refusee"):
+        raise HTTPException(status_code=409, detail="Cette commande est clôturée : la conversation est en lecture seule.")
+    body = payload.body.strip()
+    if not body:
+        raise HTTPException(status_code=422, detail="Le message ne peut pas être vide.")
+    message = OrderMessage(order_id=order.id, sender_id=user.id, body=body)
+    db.add(message)
+    await db.commit()
+    await db.refresh(message)
+    return MessageOut(id=message.id, order_id=message.order_id, sender_id=message.sender_id,
+                      sender_name=user.full_name, body=message.body, created_at=message.created_at)
+
+
 # ---------- Administration ----------
 
 admin = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
