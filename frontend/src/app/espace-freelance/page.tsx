@@ -531,27 +531,48 @@ export default function EspaceFreelancePage() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>("commandes");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    fetchMe().then(async (me) => {
+    setLoading(true);
+    setLoadError(null);
+    const timeout = window.setTimeout(() => {
       if (!active) return;
-      if (!me) {
-        router.replace("/connexion");
-        return;
-      }
-      setUser(me);
+      setLoadError("Le serveur met trop de temps à répondre. Vérifiez votre connexion puis réessayez.");
+      setLoading(false);
+    }, 15000);
+
+    (async () => {
       try {
+        const me = await fetchMe();
+        if (!active) return;
+        if (!me) {
+          router.replace("/connexion");
+          return;
+        }
+        setUser(me);
         const p = await fetchMyProfile();
         if (active) setProfile(p);
       } catch {
-        if (active) setProfile(null);
+        if (active) {
+          setLoadError("Impossible de charger votre espace. Le serveur API est peut-être indisponible.");
+        }
+      } finally {
+        if (active) {
+          window.clearTimeout(timeout);
+          setLoading(false);
+        }
       }
-    });
+    })();
+
     return () => {
       active = false;
+      window.clearTimeout(timeout);
     };
-  }, [router]);
+  }, [router, retryKey]);
 
   async function handleLogout() {
     await logout();
@@ -560,8 +581,17 @@ export default function EspaceFreelancePage() {
 
   if (!user || profile === undefined) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-white/45">
-        Chargement...
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-white/45">
+        {loading ? "Vérification de votre session..." : loadError ?? "Redirection vers la connexion..."}
+        {!loading && loadError && (
+          <button
+            type="button"
+            onClick={() => setRetryKey((key) => key + 1)}
+            className="rounded-full border border-white/15 px-5 py-2 text-sm text-white hover:border-accent"
+          >
+            Réessayer
+          </button>
+        )}
       </main>
     );
   }
