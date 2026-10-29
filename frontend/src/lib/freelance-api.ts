@@ -53,12 +53,8 @@ export type AdminProfile = Profile & { user_name: string; user_email: string };
 export type PortfolioItem = { id: number; profile_id: number; title: string; description: string; category: string; project_url: string | null; is_featured: boolean };
 export type PortfolioPayload = Omit<PortfolioItem, "id" | "profile_id">;
 
-export type PortfolioItem = { id: number; profile_id: number; title: string; description: string; category: string; project_url: string | null; is_featured: boolean };
-export type PortfolioPayload = Omit<PortfolioItem, "id" | "profile_id">;
-
 export type Gig = {
   id: number;
-  profile_id: number;
   profile_id: number;
   title: string;
   description: string;
