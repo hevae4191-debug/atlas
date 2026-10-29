@@ -155,8 +155,6 @@ export default function ClientArea() {
               </div>
 
               <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
-
-              <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold text-white/85">Besoin d&apos;aide ?</p>
