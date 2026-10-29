@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { logout, fetchMe, type User } from "@/lib/auth";
 import {
   CATEGORIES,
@@ -522,15 +523,54 @@ function MyOrders() {
   );
 }
 
+
+function FreelanceOverview({ profile, approved, onNavigate }: { profile: Profile | null; approved: boolean; onNavigate: (tab: Tab) => void }) {
+  const [gigs, setGigs] = useState<Gig[]>([]);
+  const [received, setReceived] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchReceivedOrders().catch(() => [] as Order[]),
+      approved ? fetchMyGigs().catch(() => [] as Gig[]) : Promise.resolve([] as Gig[]),
+    ]).then(([orders, offers]) => { if (active) { setReceived(orders); setGigs(offers); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [approved]);
+  const pending = received.filter(o => o.status === "demandee").length;
+  const ongoing = received.filter(o => ["acceptee", "livree"].includes(o.status)).length;
+  const completed = received.filter(o => o.status === "terminee").length;
+  const card = "rounded-[1.35rem] border border-white/[.09] bg-[#0d0d14] p-5 sm:p-6";
+  return <div className="space-y-6">
+    <section className="rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-accent/15 via-[#0d0d14] to-accent-2/[.07] p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[.22em] text-accent-2">Votre activité freelance</p>
+      <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{profile ? `Bonjour ${profile.display_name.split(" ")[0]}.` : "Construisez votre profil professionnel."}</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-white/50">{approved ? "Gérez votre catalogue, répondez aux commandes et suivez vos livraisons depuis un seul endroit." : "Complétez votre profil. Après validation par ATLAS, vous pourrez publier vos offres et les rendre visibles dans la vitrine."}</p>
+      <div className="mt-5 flex flex-wrap gap-3"><button onClick={() => onNavigate("profil")} className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#09090f]">{profile ? "Modifier mon profil" : "Créer mon profil"}</button>{approved && <button onClick={() => onNavigate("prestations")} className={navLink}>Gérer mes prestations</button>}<button onClick={() => onNavigate("recues")} className={navLink}>Voir les commandes reçues</button></div>
+    </section>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Prestations actives",value:gigs.filter(g=>g.is_active).length},{label:"Demandes à traiter",value:pending},{label:"Commandes en cours",value:ongoing},{label:"Commandes terminées",value:completed}].map(k=><article key={k.label} className={card}><p className="text-sm text-white/45">{k.label}</p><p className="mt-4 text-3xl font-semibold">{loading?"—":k.value}</p><p className="mt-1 text-xs text-white/35">Données de votre compte</p></article>)}</div>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <section className={card}><h3 className="text-lg font-semibold">À faire en priorité</h3><p className="mt-1 text-sm text-white/40">Vos prochaines actions utiles.</p><div className="mt-5 space-y-3">
+        {!profile && <button onClick={() => onNavigate("profil")} className="w-full rounded-xl border border-accent/30 bg-accent/[.07] p-4 text-left"><strong className="block text-sm">Compléter votre profil</strong><span className="mt-1 block text-xs text-white/45">Présentation, compétences, ville et contact.</span></button>}
+        {profile && !approved && <div className="rounded-xl border border-amber-300/20 bg-amber-300/[.05] p-4"><strong className="block text-sm">Validation ATLAS</strong><span className="mt-1 block text-xs text-white/45">{profile.status === "pending" ? "Votre candidature attend la validation de l’équipe." : "Contactez ATLAS pour faire le point sur votre candidature."}</span></div>}
+        {approved && <button onClick={() => onNavigate("prestations")} className="w-full rounded-xl border border-white/[.08] p-4 text-left"><strong className="block text-sm">Gérer votre catalogue</strong><span className="mt-1 block text-xs text-white/45">Créer une offre, ajuster un tarif ou suspendre une prestation.</span></button>}
+        <button onClick={() => onNavigate("recues")} className="w-full rounded-xl border border-white/[.08] p-4 text-left"><strong className="block text-sm">Traiter les commandes</strong><span className="mt-1 block text-xs text-white/45">{pending ? `${pending} demande(s) attendent une réponse.` : "Consulter les commandes et leur état."}</span></button>
+      </div></section>
+      <section className={card}><h3 className="text-lg font-semibold">Votre catalogue</h3><p className="mt-1 text-sm text-white/40">Offres visibles sur la vitrine ATLAS.</p>{!approved?<p className="mt-5 rounded-xl border border-white/[.08] p-4 text-sm text-white/45">Le catalogue sera disponible après validation du profil.</p>:gigs.length?<div className="mt-4 space-y-3">{gigs.slice(0,3).map(g=><div key={g.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.08] p-4"><div><p className="text-sm font-medium">{g.title}</p><p className="mt-1 text-xs text-white/40">{formatXOF(g.price)} · {g.delivery_days} jour(s)</p></div><span className="text-[10px] text-white/40">{g.is_active?"Active":"Masquée"}</span></div>)}<button onClick={() => onNavigate("prestations")} className="text-sm text-accent-2 underline">Gérer mes prestations</button></div>:<p className="mt-5 rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/45">Aucune prestation pour le moment. Créez votre première offre.</p>}</section>
+    </div>
+    <p className="text-xs text-white/30">Les statistiques reflètent les données enregistrées dans ATLAS. Les commandes terminées ne signifient pas nécessairement que le paiement a déjà été versé.</p>
+  </div>;
+}
+
 // ---------- Page ----------
 
-type Tab = "commandes" | "profil" | "prestations" | "recues";
+type Tab = "overview" | "commandes" | "profil" | "prestations" | "recues";
 
 export default function EspaceFreelancePage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>("commandes");
+  const [tab, setTab] = useState<Tab>("overview");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
@@ -598,6 +638,7 @@ export default function EspaceFreelancePage() {
 
   const approved = profile?.status === "approved";
   const tabs: { id: Tab; label: string }[] = [
+    { id: "overview", label: "Vue d’ensemble" },
     { id: "commandes", label: "Mes commandes" },
     { id: "profil", label: profile ? "Mon profil freelance" : "Devenir freelance" },
     { id: "prestations", label: "Mes prestations" },
@@ -612,28 +653,34 @@ export default function EspaceFreelancePage() {
         <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
       </div>
       <div className="relative z-10 mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
-          <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Mon espace</h1>
-            <p className="mt-1 text-sm text-white/45">Connecté : {user.email}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/freelances" className={navLink}>Vitrine</Link>
-            <Link href="/espace-client" className={navLink}>Espace Client</Link>
-            <button type="button" onClick={handleLogout} className={navLink}>Se déconnecter</button>
+        <header className="relative isolate overflow-hidden rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-[#21183b] via-[#0d0d14] to-[#101c25] p-6 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)] sm:p-8 lg:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-accent/20 blur-[90px]"/>
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-[30%] -z-10 h-56 w-56 rounded-full bg-accent-2/[.09] blur-[85px]"/>
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-accent-2/20 bg-accent-2/[.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.22em] text-accent-2">ATLAS <span className="h-1 w-1 rounded-full bg-accent-2"/> Espace freelance</p>
+              <h1 className="mt-5 text-3xl font-semibold leading-[1.06] tracking-[-.045em] sm:text-4xl lg:text-5xl">Mon espace<span className="text-accent-2">.</span></h1>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/55 sm:text-base">Votre atelier professionnel pour présenter vos services, gérer vos commandes et développer votre activité.</p>
+              <div className="mt-6 flex flex-wrap gap-2"><Link href="/freelances" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#09090f] transition hover:-translate-y-0.5">Voir la vitrine</Link><Link href="/espace-client" className={navLink+" inline-flex min-h-11 items-center"}>Espace client</Link></div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/[.1] bg-black/20 p-4 backdrop-blur-sm lg:min-w-64">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#9b7aff] text-base font-bold text-white shadow-lg shadow-accent/20">{(profile?.display_name || user.email).split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}</span>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{profile?.display_name || "Mon compte"}</p><p className="mt-1 max-w-48 truncate text-xs text-white/40">{user.email}</p><p className="mt-2 flex items-center gap-1.5 text-[10px] font-medium text-white/50"><span className="h-1.5 w-1.5 rounded-full bg-accent-2"/> {approved ? "Profil freelance actif" : profile ? "Profil en cours de validation" : "Profil à compléter"}</p></div>
+              <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={handleLogout} className="rounded-xl border border-white/10 p-2 text-white/55 transition hover:border-red-300/30 hover:text-red-200"><LogOut className="h-4 w-4"/></button>
+            </div>
           </div>
         </header>
 
-        <nav className="mt-7 flex flex-wrap gap-2 rounded-[1.25rem] border border-white/[0.08] bg-white/[0.02] p-2" aria-label="Onglets">
+        <nav className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/[.08] bg-[#0a0a11]/85 p-2 backdrop-blur-xl" aria-label="Navigation freelance">
           {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-full px-5 py-2 text-sm font-medium ${tab === t.id ? "bg-white text-[#09090f]" : "border border-white/10 text-white/55 hover:border-white/20 hover:text-white"}`}>
+            <button key={t.id} type="button" aria-current={tab===t.id?"page":undefined} onClick={() => setTab(t.id)} className={`shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${tab === t.id ? "bg-gradient-to-r from-accent to-[#9574ff] text-white shadow-lg shadow-accent/20" : "text-white/50 hover:bg-white/[.055] hover:text-white"}`}>
               {t.label}
             </button>
           ))}
         </nav>
 
         <div className="mt-8">
+          {tab === "overview" && <FreelanceOverview profile={profile} approved={approved} onNavigate={setTab} />}
           {tab === "commandes" && <MyOrders />}
           {tab === "profil" && (
             <ProfileForm key={profile?.id ?? "new"} initial={profile ?? null} onSaved={setProfile} />
