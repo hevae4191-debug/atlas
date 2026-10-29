@@ -399,6 +399,7 @@ function ReceivedOrders({ userId }: { userId: number }) {
               Client : {o.client_name} · vous recevrez {formatXOF(o.payout)}
             </p>
             <Meta o={o} />
+            <OrderConversation orderId={o.id} userId={userId} readOnly={["terminee","annulee","refusee"].includes(o.status)} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {o.status === "demandee" && (
                 <>
