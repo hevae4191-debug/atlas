@@ -50,8 +50,12 @@ export type Profile = {
 export type ProfilePayload = Omit<Profile, "id" | "status">;
 export type AdminProfile = Profile & { user_name: string; user_email: string };
 
+export type PortfolioItem = { id: number; profile_id: number; title: string; description: string; category: string; project_url: string | null; is_featured: boolean };
+export type PortfolioPayload = Omit<PortfolioItem, "id" | "profile_id">;
+
 export type Gig = {
   id: number;
+  profile_id: number;
   title: string;
   description: string;
   category: Category;
@@ -148,6 +152,13 @@ export const updateGig = (id: number, g: GigPayload) =>
   request<Gig>(`/freelance/me/gigs/${id}`, json("PUT", g));
 export const deleteGig = (id: number) =>
   request<void>(`/freelance/me/gigs/${id}`, { method: "DELETE" });
+
+// Portfolio professionnel
+export const fetchMyPortfolio = () => request<PortfolioItem[]>("/freelance/me/portfolio");
+export const fetchPublicPortfolio = (profileId: number) => request<PortfolioItem[]>(`/freelance/profiles/${profileId}/portfolio`);
+export const createPortfolioItem = (p: PortfolioPayload) => request<PortfolioItem>("/freelance/me/portfolio", json("POST", p));
+export const updatePortfolioItem = (id: number, p: PortfolioPayload) => request<PortfolioItem>(`/freelance/me/portfolio/${id}`, json("PUT", p));
+export const deletePortfolioItem = (id: number) => request<void>(`/freelance/me/portfolio/${id}`, { method: "DELETE" });
 
 // Commandes
 export const createOrder = (gig_id: number, brief: string) =>
