@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, LayoutDashboard, Wrench, Images, BriefcaseBusiness, UserRound, ShoppingBag, Inbox } from "lucide-react";
+import WorkspaceRail from "@/components/workspace/WorkspaceRail";
 import OrderConversation from "@/components/freelance/OrderConversation";
 import { logout, fetchMe, type User } from "@/lib/auth";
 import {
@@ -705,8 +706,9 @@ export default function EspaceFreelancePage() {
   ];
 
   return (
-    <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:pl-28 lg:pr-10">
+<WorkspaceRail mode="freelance" items={tabs.map((item)=>({ ...item, icon: ({overview:LayoutDashboard,atelier:Wrench,portfolio:Images,commandes:BriefcaseBusiness,profil:UserRound,prestations:ShoppingBag,recues:Inbox} as const)[item.id] }))} active={tab} initials={(profile?.display_name || user?.full_name || user?.email || "").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()} onSelect={(id)=>setTab(id as Tab)} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="atlas-ambient-blob absolute -top-36 right-[8%] h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[135px]" />
         <div className="atlas-ambient-blob-delay absolute left-[-9rem] top-[38%] h-[24rem] w-[24rem] rounded-full bg-accent-2/10 blur-[125px]" />
         <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
