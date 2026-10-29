@@ -531,27 +531,48 @@ export default function EspaceFreelancePage() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>("commandes");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    fetchMe().then(async (me) => {
+    setLoading(true);
+    setLoadError(null);
+    const timeout = window.setTimeout(() => {
       if (!active) return;
-      if (!me) {
-        router.replace("/connexion");
-        return;
-      }
-      setUser(me);
+      setLoadError("Le serveur met trop de temps à répondre. Vérifiez votre connexion puis réessayez.");
+      setLoading(false);
+    }, 15000);
+
+    (async () => {
       try {
+        const me = await fetchMe();
+        if (!active) return;
+        if (!me) {
+          router.replace("/connexion");
+          return;
+        }
+        setUser(me);
         const p = await fetchMyProfile();
         if (active) setProfile(p);
       } catch {
-        if (active) setProfile(null);
+        if (active) {
+          setLoadError("Impossible de charger votre espace. Le serveur API est peut-être indisponible.");
+        }
+      } finally {
+        if (active) {
+          window.clearTimeout(timeout);
+          setLoading(false);
+        }
       }
-    });
+    })();
+
     return () => {
       active = false;
+      window.clearTimeout(timeout);
     };
-  }, [router]);
+  }, [router, retryKey]);
 
   async function handleLogout() {
     await logout();
@@ -560,8 +581,17 @@ export default function EspaceFreelancePage() {
 
   if (!user || profile === undefined) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-white/45">
-        Chargement...
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-white/45">
+        {loading ? "Vérification de votre session..." : loadError ?? "Redirection vers la connexion..."}
+        {!loading && loadError && (
+          <button
+            type="button"
+            onClick={() => setRetryKey((key) => key + 1)}
+            className="rounded-full border border-white/15 px-5 py-2 text-sm text-white hover:border-accent"
+          >
+            Réessayer
+          </button>
+        )}
       </main>
     );
   }
@@ -575,8 +605,13 @@ export default function EspaceFreelancePage() {
   ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
-      <div className="mx-auto max-w-7xl">
+    <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="atlas-ambient-blob absolute -top-36 right-[8%] h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[135px]" />
+        <div className="atlas-ambient-blob-delay absolute left-[-9rem] top-[38%] h-[24rem] w-[24rem] rounded-full bg-accent-2/10 blur-[125px]" />
+        <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
