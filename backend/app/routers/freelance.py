@@ -111,6 +111,7 @@ class GigIn(BaseModel):
 
 class GigOut(BaseModel):
     id: int
+    profile_id: int
     title: str
     description: str
     category: str
@@ -208,6 +209,7 @@ def gig_out(
     avg, cnt, done = st.get(p.id, (None, 0, 0))
     return GigOut(
         id=g.id,
+        profile_id=p.id,
         title=g.title,
         description=g.description,
         category=g.category,
