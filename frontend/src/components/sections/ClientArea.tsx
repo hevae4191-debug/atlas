@@ -4,37 +4,33 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  CheckCircle2,
   FileText,
   FolderKanban,
   LifeBuoy,
   Receipt,
   ShieldCheck,
+  WalletCards,
 } from "lucide-react";
 
 const features = [
   {
     icon: FolderKanban,
     number: "01",
-    title: "Suivi de projet",
-    text: "Suivez chaque étape de votre projet et son avancement.",
+    title: "Suivi de projet automatisé",
+    text: "Consultez les étapes, statuts et livrables de vos projets dans un même espace.",
   },
   {
-    icon: FileText,
+    icon: WalletCards,
     number: "02",
-    title: "Livrables",
-    text: "Téléchargez vos fichiers dès qu&apos;ils sont prêts.",
+    title: "Paiements centralisés",
+    text: "Retrouvez les factures et suivez les statuts de paiement associés aux commandes.",
   },
   {
-    icon: Receipt,
+    icon: CheckCircle2,
     number: "03",
-    title: "Factures",
-    text: "Consultez vos factures, leur échéance et leur statut.",
-  },
-  {
-    icon: LifeBuoy,
-    number: "04",
-    title: "Support",
-    text: "Ouvrez un ticket et écrivez directement à l&apos;équipe ATLAS.",
+    title: "Validation en 1 clic",
+    text: "Confirmez une livraison depuis le parcours de commande lorsque le livrable est prêt.",
   },
 ];
 
@@ -51,17 +47,17 @@ export default function ClientArea() {
         >
           <p className="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent-2 sm:text-xs">
             <span className="h-px w-8 bg-accent-2/70" />
-            Une expérience plus simple
+            La technologie au service de vos projets
           </p>
           <h2 className="max-w-2xl text-4xl font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
-            Votre projet.
-            <span className="block text-white/45">Toujours sous contrôle.</span>
+            Toute votre activité.
+            <span className="block text-white/45">Pilotée depuis un seul espace.</span>
           </h2>
           <p className="mt-6 max-w-xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-            Un espace dédié pour garder vos projets, vos fichiers et vos échanges au même endroit. Vous savez où vous en êtes, sans devoir chercher partout.
+            Suivez les projets, retrouvez les livrables et consultez les statuts de commandes depuis un espace client dédié, conçu pour rendre la collaboration plus lisible.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
@@ -118,7 +114,7 @@ export default function ClientArea() {
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-xs font-bold text-[#11111a]">A.</div>
                 <div>
                   <p className="text-xs font-semibold text-white">Espace Client</p>
-                  <p className="mt-0.5 text-[10px] text-white/35">Votre espace de suivi</p>
+                  <p className="mt-0.5 text-[10px] text-white/35">Projets, livrables et commandes</p>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/[0.07] px-2.5 py-1.5 text-[9px] text-emerald-200/80">
@@ -129,20 +125,32 @@ export default function ClientArea() {
             <div className="px-3 pb-3 pt-5 sm:px-4">
               <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">Votre tableau de bord</p>
               <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Tout au même endroit.</h3>
-              <p className="mt-2 max-w-sm text-xs leading-5 text-white/45">Un suivi clair, de la première étape à la livraison finale.</p>
+              <p className="mt-2 max-w-sm text-xs leading-5 text-white/45">Une vue synthétique des projets et des éléments à valider.</p>
 
               <div className="mt-6 grid grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-violet-200"><FolderKanban className="h-4 w-4" /></span>
                   <p className="mt-4 text-[10px] text-white/40">Projets</p>
-                  <p className="mt-1 text-lg font-semibold text-white">Suivi clair</p>
+                  <p className="mt-1 text-sm font-semibold text-white">Suivi par étapes</p>
                   <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 rounded-full bg-gradient-to-r from-accent to-accent-2" /></div>
                 </div>
                 <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-2/10 text-accent-2"><FileText className="h-4 w-4" /></span>
-                  <p className="mt-4 text-[10px] text-white/40">Fichiers</p>
-                  <p className="mt-1 text-lg font-semibold text-white">Livrables</p>
-                  <p className="mt-2 text-[10px] text-white/35">Disponibles au même endroit</p>
+                  <p className="mt-4 text-[10px] text-white/40">Livrables</p>
+                  <p className="mt-1 text-sm font-semibold text-white">Prêts à consulter</p>
+                  <p className="mt-2 text-[10px] text-white/35">Fichiers regroupés au même endroit</p>
+                </div>
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-2/10 text-accent-2"><Receipt className="h-4 w-4" /></span>
+                  <p className="mt-4 text-[10px] text-white/40">Paiements</p>
+                  <p className="mt-1 text-sm font-semibold text-white">Statut visible</p>
+                  <p className="mt-2 text-[10px] text-white/35">Suivi des commandes</p>
+                </div>
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-300/[0.08] text-emerald-200"><CheckCircle2 className="h-4 w-4" /></span>
+                  <p className="mt-4 text-[10px] text-white/40">Validation</p>
+                  <p className="mt-1 text-sm font-semibold text-white">En un clic</p>
+                  <p className="mt-2 text-[10px] text-white/35">Pour les commandes concernées</p>
                 </div>
               </div>
 

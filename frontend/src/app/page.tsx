@@ -48,10 +48,10 @@ export default function Home() {
       <main>
         <Hero />
         <CapabilityMarquee />
-        <Services />
-        <Process />
         <ClientArea />
         <FreelanceCta />
+        <Services />
+        <Process />
         <Partnership />
         <Testimonials />
         <Contact />
