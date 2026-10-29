@@ -722,32 +722,31 @@ export default function EspaceFreelancePage() {
         <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
       </div>
       <div className="relative z-10 mx-auto max-w-7xl">
-        <header className="relative isolate overflow-hidden rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-[#21183b] via-[#0d0d14] to-[#101c25] p-6 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)] sm:p-8 lg:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-accent/20 blur-[90px]"/>
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-[30%] -z-10 h-56 w-56 rounded-full bg-accent-2/[.09] blur-[85px]"/>
-          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-accent-2/20 bg-accent-2/[.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.22em] text-accent-2">ATLAS <span className="h-1 w-1 rounded-full bg-accent-2"/> Espace freelance</p>
-              <h1 className="mt-5 text-3xl font-semibold leading-[1.06] tracking-[-.045em] sm:text-4xl lg:text-5xl">Mon espace<span className="text-accent-2">.</span></h1>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/55 sm:text-base">Votre atelier professionnel pour présenter vos services, gérer vos commandes et développer votre activité.</p>
-              <div className="mt-6 flex flex-wrap gap-2"><Link href="/freelances" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#09090f] transition hover:-translate-y-0.5">Voir la vitrine</Link><Link href="/espace-client" className={navLink+" inline-flex min-h-11 items-center"}>Espace client</Link></div>
-            </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/[.1] bg-black/20 p-4 backdrop-blur-sm lg:min-w-64">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#9b7aff] text-base font-bold text-white shadow-lg shadow-accent/20">{(profile?.display_name || user.email).split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}</span>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{profile?.display_name || "Mon compte"}</p><p className="mt-1 max-w-48 truncate text-xs text-white/40">{user.email}</p><p className="mt-2 flex items-center gap-1.5 text-[10px] font-medium text-white/50"><span className="h-1.5 w-1.5 rounded-full bg-accent-2"/> {approved ? "Profil freelance actif" : profile ? "Profil en cours de validation" : "Profil à compléter"}</p></div>
-              <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={handleLogout} className="rounded-xl border border-white/10 p-2 text-white/55 transition hover:border-red-300/30 hover:text-red-200"><LogOut className="h-4 w-4"/></button>
-            </div>
+        <header className="sticky top-3 z-30 flex items-center gap-3 rounded-2xl border border-white/[.09] bg-[#090a12]/95 p-3 shadow-[0_18px_60px_-35px_rgba(0,0,0,.95)] backdrop-blur-2xl sm:gap-4 sm:p-3.5">
+          <Link href="/" aria-label="ATLAS accueil" className="flex shrink-0 items-center gap-2.5 rounded-xl px-2 py-1.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-700 text-base font-black text-white shadow-lg shadow-violet-500/20">A</span>
+            <span className="hidden sm:block"><span className="block text-sm font-bold tracking-[.14em] text-white">ATLAS</span><span className="block text-[9px] uppercase tracking-[.18em] text-white/35">Espace freelance</span></span>
+          </Link>
+          <nav aria-label="Navigation freelance" className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex">
+            {tabs.map((t) => {
+              const Icon = ({overview:LayoutDashboard,atelier:Wrench,portfolio:Images,commandes:BriefcaseBusiness,profil:UserRound,prestations:ShoppingBag,recues:Inbox} as const)[t.id];
+              return <button key={t.id} type="button" aria-current={tab===t.id?"page":undefined} onClick={() => setTab(t.id)} className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition ${tab===t.id ? "border-violet-300/20 bg-violet-500/15 text-violet-100 shadow-[0_0_24px_rgba(124,58,237,.12)]" : "border-transparent text-white/45 hover:bg-white/[.05] hover:text-white/85"}`}><Icon className="h-4 w-4"/>{t.label}</button>;
+            })}
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Link href="/freelances" aria-label="Voir la vitrine" title="Voir la vitrine" className="hidden h-9 items-center gap-2 rounded-xl border border-white/[.07] px-3 text-xs text-white/55 transition hover:border-violet-300/25 hover:text-white sm:flex"><Images className="h-4 w-4"/> Vitrine</Link>
+            <span title={profile?.display_name || user.email} className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-300/25 bg-gradient-to-br from-violet-400 to-indigo-700 text-[11px] font-bold text-white">{(profile?.display_name || user.email).split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}</span>
+            <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={handleLogout} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[.07] text-white/40 transition hover:border-red-300/20 hover:text-red-200"><LogOut className="h-4 w-4"/></button>
           </div>
         </header>
-
-        <nav className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/[.08] bg-[#0a0a11]/85 p-2 backdrop-blur-xl" aria-label="Navigation freelance">
-          {tabs.map((t) => (
-            <button key={t.id} type="button" aria-current={tab===t.id?"page":undefined} onClick={() => setTab(t.id)} className={`shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${tab === t.id ? "bg-gradient-to-r from-accent to-[#9574ff] text-white shadow-lg shadow-accent/20" : "text-white/50 hover:bg-white/[.055] hover:text-white"}`}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-
+        <section className="relative isolate mt-5 overflow-hidden rounded-[1.5rem] border border-white/[.09] bg-gradient-to-br from-[#20183b] via-[#0d0d14] to-[#0e1b24] p-5 shadow-[0_24px_80px_-55px_rgba(0,0,0,.9)] sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-violet-500/20 blur-[100px]"/>
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div><p className="inline-flex items-center gap-2 rounded-full border border-cyan-300/15 bg-cyan-300/[.05] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.2em] text-cyan-200">Espace freelance · ATLAS</p><h1 className="mt-3 text-2xl font-semibold tracking-[-.04em] text-white sm:text-3xl">Bonjour {(profile?.display_name || user.full_name || user.email).split(" ")[0]}<span className="text-violet-300">.</span></h1><p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Votre atelier professionnel pour présenter vos services, gérer vos commandes et développer votre activité.</p></div>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setTab("prestations")} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-violet-500/15 transition hover:-translate-y-0.5"><ShoppingBag className="h-4 w-4"/> Gérer mes prestations</button><button type="button" onClick={()=>setTab("atelier")} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[.035] px-4 py-2.5 text-xs font-medium text-white/70 transition hover:border-violet-300/25 hover:text-white"><Wrench className="h-4 w-4"/> Ouvrir ATLAS Studio</button></div>
+          </div>
+          <div className="relative mt-5 flex flex-wrap items-center gap-2 border-t border-white/[.08] pt-4 text-[11px] text-white/40"><span className={`rounded-full border px-3 py-1.5 ${approved ? "border-emerald-300/15 bg-emerald-300/[.05] text-emerald-200" : "border-amber-300/15 bg-amber-300/[.05] text-amber-100"}`}>{approved ? "Profil actif" : profile ? "Profil en attente de validation" : "Profil à compléter"}</span><span>{user.email}</span><span className="hidden h-1 w-1 rounded-full bg-white/20 sm:block"/><span>Les chiffres affichés proviennent de votre compte.</span></div>
+        </section>
         <div className="mt-8">
           {tab === "overview" && <FreelanceOverview profile={profile} approved={approved} onNavigate={setTab} />}
           {tab === "atelier" && <FreelanceStudio />}
