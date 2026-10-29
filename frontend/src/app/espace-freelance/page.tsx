@@ -575,8 +575,13 @@ export default function EspaceFreelancePage() {
   ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
-      <div className="mx-auto max-w-7xl">
+    <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-5 pb-24 pt-24 sm:px-8 sm:pt-28 lg:px-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="atlas-ambient-blob absolute -top-36 right-[8%] h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[135px]" />
+        <div className="atlas-ambient-blob-delay absolute left-[-9rem] top-[38%] h-[24rem] w-[24rem] rounded-full bg-accent-2/10 blur-[125px]" />
+        <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
