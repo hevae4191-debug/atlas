@@ -12,6 +12,9 @@ import {
   PAYMENT_STATUS,
   TIERS,
   createGig,
+  createPortfolioItem,
+  deletePortfolioItem,
+  fetchMyPortfolio,
   deleteGig,
   deliverOrder,
   downloadOrderFile,
@@ -20,6 +23,7 @@ import {
   fetchMyProfile,
   fetchReceivedOrders,
   formatXOF,
+  type PortfolioItem,
   respondOrder,
   reviewOrder,
   saveMyProfile,
@@ -562,6 +566,28 @@ function FreelanceOverview({ profile, approved, onNavigate }: { profile: Profile
   </div>;
 }
 
+function PortfolioManager() {
+  const [items,setItems]=useState<PortfolioItem[]|null>(null);
+  const [editing,setEditing]=useState<number|"new"|null>(null);
+  const [title,setTitle]=useState("");
+  const [description,setDescription]=useState("");
+  const [category,setCategory]=useState("Identité visuelle");
+  const [url,setUrl]=useState("");
+  const [featured,setFeatured]=useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const [busy,setBusy]=useState(false);
+  const load=useCallback(async()=>{try{setItems(await fetchMyPortfolio())}catch(e){setError(msgOf(e,"Chargement des réalisations impossible."))}},[]);
+  useEffect(()=>{void load()},[load]);
+  function startNew(){setEditing("new");setTitle("");setDescription("");setCategory("Identité visuelle");setUrl("");setFeatured(false);setError(null)}
+  async function save(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError(null);try{await createPortfolioItem({title:title.trim(),description:description.trim(),category:category.trim()||"autre",project_url:url.trim()||null,is_featured:featured});setEditing(null);await load()}catch(e){setError(msgOf(e,"Enregistrement impossible."))}finally{setBusy(false)}}
+  async function remove(item:PortfolioItem){if(!window.confirm(`Supprimer « ${item.title} » de votre portfolio ?`))return;try{await deletePortfolioItem(item.id);await load()}catch(e){setError(msgOf(e,"Suppression impossible."))}}
+  const field="w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-accent/60";
+  return <div className="space-y-5"><section className="rounded-[1.5rem] border border-white/10 bg-gradient-to-br from-accent/15 via-[#0d0d14] to-accent-2/[.06] p-6 sm:p-8"><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-accent-2">Portfolio professionnel</p><h2 className="mt-3 text-2xl font-semibold">Montrez ce que vous savez faire.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Ajoutez des réalisations, expliquez votre rôle et partagez un lien vers le projet si vous en avez un. Ne publiez que des travaux que vous avez le droit de montrer.</p><button onClick={startNew} className="mt-5 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#09090f]">Ajouter une réalisation</button></section>
+  {editing!==null&&<form onSubmit={save} className="grid gap-4 rounded-[1.4rem] border border-white/10 bg-[#0d0d14] p-5 sm:grid-cols-2 sm:p-6"><h3 className="text-lg font-semibold sm:col-span-2">Nouvelle réalisation</h3><label className="text-xs text-white/50">Titre<input required minLength={3} maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} className={field+" mt-2"}/></label><label className="text-xs text-white/50">Catégorie<input maxLength={30} value={category} onChange={e=>setCategory(e.target.value)} className={field+" mt-2"}/></label><label className="text-xs text-white/50 sm:col-span-2">Description<textarea rows={3} maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)} className={field+" mt-2"} placeholder="Le contexte, votre rôle et le résultat livré."/></label><label className="text-xs text-white/50 sm:col-span-2">Lien vers le projet (facultatif)<input type="url" maxLength={500} value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://…" className={field+" mt-2"}/></label><label className="flex items-center gap-2 text-sm text-white/60 sm:col-span-2"><input type="checkbox" checked={featured} onChange={e=>setFeatured(e.target.checked)} className="accent-violet-400"/> Mettre en avant</label>{error&&<p role="alert" className="text-sm text-red-300 sm:col-span-2">{error}</p>}<div className="flex gap-2 sm:col-span-2"><button disabled={busy} className="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white">{busy?"Enregistrement…":"Enregistrer"}</button><button type="button" onClick={()=>setEditing(null)} className={smallBtn}>Annuler</button></div></form>}
+  {error&&editing===null&&<p className="text-sm text-red-300">{error}</p>}
+  {items===null?<Box>Chargement du portfolio…</Box>:items.length===0?<Box>Votre portfolio est vide. Ajoutez vos premières réalisations pour aider les clients à choisir en confiance.</Box>:<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map(item=><article key={item.id} className="overflow-hidden rounded-[1.4rem] border border-white/[.09] bg-[#0d0d14]"><div className="flex min-h-28 items-center justify-between bg-[radial-gradient(ellipse_at_80%_0%,rgba(124,92,255,.28),transparent_60%),linear-gradient(135deg,#171425,#0b1720)] p-5"><span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-white/60">{item.category}</span>{item.is_featured&&<span className="text-xs text-accent-2">★ À la une</span>}</div><div className="p-5"><h3 className="font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-white/45">{item.description||"Réalisation professionnelle."}</p>{item.project_url&&<a href={item.project_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-accent-2 underline">Voir le projet ↗</a>}<div className="mt-4 border-t border-white/[.08] pt-4"><button onClick={()=>remove(item)} className={smallBtn}>Supprimer</button></div></div></article>)}</div>}</div>;
+}
+
 function FreelanceStudio() {
   const [project,setProject]=useState("Création d’identité visuelle");
   const [client,setClient]=useState("");
@@ -593,7 +619,7 @@ function FreelanceStudio() {
 
 // ---------- Page ----------
 
-type Tab = "overview" | "atelier" | "commandes" | "profil" | "prestations" | "recues";
+type Tab = "overview" | "atelier" | "portfolio" | "commandes" | "profil" | "prestations" | "recues";
 
 export default function EspaceFreelancePage() {
   const router = useRouter();
@@ -669,6 +695,7 @@ export default function EspaceFreelancePage() {
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Vue d’ensemble" },
     { id: "atelier", label: "ATLAS Studio" },
+    { id: "portfolio", label: "Mes réalisations" },
     { id: "commandes", label: "Mes commandes" },
     { id: "profil", label: profile ? "Mon profil freelance" : "Devenir freelance" },
     { id: "prestations", label: "Mes prestations" },
@@ -712,6 +739,7 @@ export default function EspaceFreelancePage() {
         <div className="mt-8">
           {tab === "overview" && <FreelanceOverview profile={profile} approved={approved} onNavigate={setTab} />}
           {tab === "atelier" && <FreelanceStudio />}
+          {tab === "portfolio" && <PortfolioManager />}
           {tab === "commandes" && <MyOrders />}
           {tab === "profil" && (
             <ProfileForm key={profile?.id ?? "new"} initial={profile ?? null} onSaved={setProfile} />
