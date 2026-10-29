@@ -32,7 +32,7 @@ const features = [
     title: "Validation en 1 clic",
     text: "Confirmez une livraison depuis le parcours de commande lorsque le livrable est prêt.",
   },
-];];
+];
 
 export default function ClientArea() {
   return (
