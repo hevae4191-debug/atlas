@@ -652,22 +652,27 @@ export default function EspaceFreelancePage() {
         <div className="atlas-ambient-grid absolute inset-0 opacity-25" />
       </div>
       <div className="relative z-10 mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
-          <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-accent-2">Freelances</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Mon espace</h1>
-            <p className="mt-1 text-sm text-white/45">Connecté : {user.email}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/freelances" className={navLink}>Vitrine</Link>
-            <Link href="/espace-client" className={navLink}>Espace Client</Link>
-            <button type="button" onClick={handleLogout} className={navLink}>Se déconnecter</button>
+        <header className="relative isolate overflow-hidden rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-[#21183b] via-[#0d0d14] to-[#101c25] p-6 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)] sm:p-8 lg:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-accent/20 blur-[90px]"/>
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-[30%] -z-10 h-56 w-56 rounded-full bg-accent-2/[.09] blur-[85px]"/>
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-accent-2/20 bg-accent-2/[.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.22em] text-accent-2">ATLAS <span className="h-1 w-1 rounded-full bg-accent-2"/> Espace freelance</p>
+              <h1 className="mt-5 text-3xl font-semibold leading-[1.06] tracking-[-.045em] sm:text-4xl lg:text-5xl">Mon espace<span className="text-accent-2">.</span></h1>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/55 sm:text-base">Votre atelier professionnel pour présenter vos services, gérer vos commandes et développer votre activité.</p>
+              <div className="mt-6 flex flex-wrap gap-2"><Link href="/freelances" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#09090f] transition hover:-translate-y-0.5">Voir la vitrine</Link><Link href="/espace-client" className={navLink+" inline-flex min-h-11 items-center"}>Espace client</Link></div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/[.1] bg-black/20 p-4 backdrop-blur-sm lg:min-w-64">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#9b7aff] text-base font-bold text-white shadow-lg shadow-accent/20">{(profile?.display_name || user.email).split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}</span>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{profile?.display_name || "Mon compte"}</p><p className="mt-1 max-w-48 truncate text-xs text-white/40">{user.email}</p><p className="mt-2 flex items-center gap-1.5 text-[10px] font-medium text-white/50"><span className="h-1.5 w-1.5 rounded-full bg-accent-2"/> {approved ? "Profil freelance actif" : profile ? "Profil en cours de validation" : "Profil à compléter"}</p></div>
+              <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={handleLogout} className="rounded-xl border border-white/10 p-2 text-white/55 transition hover:border-red-300/30 hover:text-red-200"><LogOut className="h-4 w-4"/></button>
+            </div>
           </div>
         </header>
 
-        <nav className="mt-7 flex flex-wrap gap-2 rounded-[1.25rem] border border-white/[0.08] bg-white/[0.02] p-2" aria-label="Onglets">
+        <nav className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/[.08] bg-[#0a0a11]/85 p-2 backdrop-blur-xl" aria-label="Navigation freelance">
           {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`rounded-full px-5 py-2 text-sm font-medium ${tab === t.id ? "bg-white text-[#09090f]" : "border border-white/10 text-white/55 hover:border-white/20 hover:text-white"}`}>
+            <button key={t.id} type="button" aria-current={tab===t.id?"page":undefined} onClick={() => setTab(t.id)} className={`shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${tab === t.id ? "bg-gradient-to-r from-accent to-[#9574ff] text-white shadow-lg shadow-accent/20" : "text-white/50 hover:bg-white/[.055] hover:text-white"}`}>
               {t.label}
             </button>
           ))}
