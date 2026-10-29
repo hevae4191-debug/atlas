@@ -160,6 +160,10 @@ export const createPortfolioItem = (p: PortfolioPayload) => request<PortfolioIte
 export const updatePortfolioItem = (id: number, p: PortfolioPayload) => request<PortfolioItem>(`/freelance/me/portfolio/${id}`, json("PUT", p));
 export const deletePortfolioItem = (id: number) => request<void>(`/freelance/me/portfolio/${id}`, { method: "DELETE" });
 
+export type OrderMessage = { id: number; order_id: number; sender_id: number; sender_name: string; body: string; created_at: string };
+export const fetchOrderMessages = (id: number) => request<OrderMessage[]>(`/freelance/orders/${id}/messages`);
+export const sendOrderMessage = (id: number, body: string) => request<OrderMessage>(`/freelance/orders/${id}/messages`, json("POST", { body }));
+
 // Commandes
 export const createOrder = (gig_id: number, brief: string) =>
   request<Order>("/freelance/orders", json("POST", { gig_id, brief }));
