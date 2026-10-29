@@ -91,7 +91,6 @@ export default function Dashboard({ user: initialUser, onLogout }: { user: User;
           <button aria-label="Se déconnecter" title="Se déconnecter" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[.07] text-white/40 transition hover:border-red-300/20 hover:text-red-200" onClick={onLogout}><LogOut className="h-4 w-4"/></button>
         </div>
       </header>
-      {view==="overview"&&null}
       <section className="relative isolate mt-5 overflow-hidden rounded-[1.5rem] border border-white/[.09] bg-gradient-to-br from-[#20183b] via-[#0d0d14] to-[#0e1b24] p-5 shadow-[0_24px_80px_-55px_rgba(0,0,0,.9)] sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-violet-500/20 blur-[100px]"/>
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
