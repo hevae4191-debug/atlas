@@ -171,13 +171,12 @@ export default function Dashboard({
   const isProjectFilter = filter === "actifs" || filter === "termines";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-28 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/4 h-[30rem] w-[30rem] rounded-full bg-accent/15 blur-[140px]"
-        animate={{ x: [0, 50, 0], y: [0, 30, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <div className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-5 pb-28 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="atlas-ambient-blob absolute -top-40 left-[12%] h-[30rem] w-[30rem] rounded-full bg-accent/20 blur-[140px]" />
+        <div className="atlas-ambient-blob-delay absolute right-[-8rem] top-[34%] h-[26rem] w-[26rem] rounded-full bg-accent-2/10 blur-[130px]" />
+        <div className="atlas-ambient-grid absolute inset-0 opacity-30" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
