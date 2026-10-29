@@ -33,18 +33,18 @@ export default function Services() {
           <div>
             <p className="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent-2 sm:text-xs">
               <span className="h-px w-8 bg-accent-2/70" />
-              Ce que nous faisons
+              Services pilotés par ATLAS
             </p>
             <h2 className="max-w-xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
-              De bonnes idées.
-              <span className="mt-1 block text-white/45">Une exécution solide.</span>
+              ATLAS Managed
+              <span className="mt-1 block text-white/45">Services.</span>
             </h2>
           </div>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <p className="max-w-xl text-sm leading-7 text-white/55 sm:text-base">
-              Des offres pensées pour clarifier votre présence, attirer votre audience et donner à votre activité une image cohérente — sans perdre de vue vos objectifs.
+              Vous manquez de temps ? Laissez nos chefs de projet gérer les talents de la plateforme pour vous.
             </p>
-            <span className="hidden shrink-0 pb-1 text-xs tracking-[0.16em] text-white/30 lg:block">01 — SERVICES</span>
+            <span className="hidden shrink-0 pb-1 text-xs tracking-[0.16em] text-white/30 lg:block">02 — SERVICES GÉRÉS</span>
           </div>
         </motion.div>
 
