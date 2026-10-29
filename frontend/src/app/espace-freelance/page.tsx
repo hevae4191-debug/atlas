@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
+import OrderConversation from "@/components/freelance/OrderConversation";
 import { logout, fetchMe, type User } from "@/lib/auth";
 import {
   CATEGORIES,
