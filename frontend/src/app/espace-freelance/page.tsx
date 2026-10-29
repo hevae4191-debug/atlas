@@ -562,9 +562,38 @@ function FreelanceOverview({ profile, approved, onNavigate }: { profile: Profile
   </div>;
 }
 
+function FreelanceStudio() {
+  const [project,setProject]=useState("Création d’identité visuelle");
+  const [client,setClient]=useState("");
+  const [goal,setGoal]=useState("");
+  const [deliverables,setDeliverables]=useState("Fichiers finaux prêts pour le web et l’impression");
+  const [deadline,setDeadline]=useState("5");
+  const [budget,setBudget]=useState("15000");
+  const [copied,setCopied]=useState(false);
+  const [checked,setChecked]=useState<string[]>([]);
+  const tasks=["Clarifier l’objectif et le public cible","Confirmer le brief et les livrables","Valider le délai et le prix avant de commencer","Envoyer un aperçu au client","Vérifier les fichiers finaux avant livraison"];
+  const brief=`BRIEF PROJET — ATLAS\n\nProjet : ${project}\nClient / marque : ${client||"À préciser"}\nObjectif : ${goal||"À préciser avec le client"}\nLivrables attendus : ${deliverables}\nDélai souhaité : ${deadline} jours\nBudget indicatif : ${budget?formatXOF(Number(budget)): "À discuter"}\n\nRéférences visuelles :\nPublic cible :\nTextes / contenus à intégrer :\nContraintes particulières :\nCritères de validation :`;
+  async function copyBrief(){try{await navigator.clipboard.writeText(brief);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}catch{setCopied(false)}}
+  const input="w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-accent/60";
+  const card="rounded-[1.4rem] border border-white/[.09] bg-[#0d0d14] p-5 sm:p-6";
+  return <div className="space-y-6">
+    <section className="relative overflow-hidden rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-[#21183b] via-[#0d0d14] to-[#101c25] p-6 sm:p-8"><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-accent-2">ATLAS Studio</p><h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Votre boîte à outils créative.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">Préparez vos briefs, estimez vos revenus après commission et gardez un processus de livraison professionnel. Des outils pratiques, pas des statistiques inventées.</p><div className="mt-5 flex flex-wrap gap-2">{["Brief structuré","Calcul de revenu","Checklist de livraison"].map(x=><span key={x} className="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/60">{x}</span>)}</div></section>
+    <div className="grid gap-5 xl:grid-cols-[1.1fr_.9fr]">
+      <section className={card}><div className="flex items-start gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent-2">01</span><div><h3 className="text-lg font-semibold">Générateur de brief</h3><p className="mt-1 text-sm text-white/40">Structurez les informations avant de lancer une création.</p></div></div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-xs text-white/50">Type de projet<input value={project} onChange={e=>setProject(e.target.value)} className={input+" mt-2"} maxLength={120}/></label><label className="text-xs text-white/50">Client / marque<input value={client} onChange={e=>setClient(e.target.value)} className={input+" mt-2"} placeholder="Nom du client" maxLength={120}/></label><label className="text-xs text-white/50 sm:col-span-2">Objectif du projet<textarea value={goal} onChange={e=>setGoal(e.target.value)} className={input+" mt-2"} rows={2} placeholder="Quel résultat le client souhaite-t-il obtenir ?"/></label><label className="text-xs text-white/50 sm:col-span-2">Livrables<textarea value={deliverables} onChange={e=>setDeliverables(e.target.value)} className={input+" mt-2"} rows={2}/></label><label className="text-xs text-white/50">Délai (jours)<input type="number" min="1" max="60" value={deadline} onChange={e=>setDeadline(e.target.value)} className={input+" mt-2"}/></label><label className="text-xs text-white/50">Budget estimé (FCFA)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)} className={input+" mt-2"}/></label></div>
+        <div className="mt-5 rounded-xl border border-white/[.08] bg-black/20 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-white/40">Aperçu du brief</p><pre className="mt-3 whitespace-pre-wrap font-sans text-xs leading-6 text-white/65">{brief}</pre></div><button onClick={copyBrief} className="mt-4 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#09090f]">{copied?"Brief copié ✓":"Copier le brief"}</button>
+      </section>
+      <div className="space-y-5">
+        <section className={card}><div className="flex items-start gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-2/[.08] text-accent-2">02</span><div><h3 className="text-lg font-semibold">Calculateur de revenu</h3><p className="mt-1 text-sm text-white/40">Estimez ce qu’il vous reste après la commission ATLAS actuelle.</p></div></div><label className="mt-5 block text-xs text-white/50">Prix proposé au client (FCFA)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)} className={input+" mt-2"}/></label><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-xl border border-white/[.08] p-4"><p className="text-xs text-white/40">Commission ({COMMISSION_PERCENT} %)</p><p className="mt-2 text-xl font-semibold text-amber-200">{formatXOF(Math.floor(Math.max(0,Number(budget)||0)*COMMISSION_PERCENT/100))}</p></div><div className="rounded-xl border border-accent-2/20 bg-accent-2/[.05] p-4"><p className="text-xs text-white/40">Revenu estimé</p><p className="mt-2 text-xl font-semibold text-accent-2">{formatXOF(Math.max(0,(Number(budget)||0)-Math.floor(Math.max(0,Number(budget)||0)*COMMISSION_PERCENT/100)))}</p></div></div><p className="mt-3 text-[11px] leading-5 text-white/35">Estimation indicative, hors éventuels frais externes. Le paiement suit le processus de commande ATLAS.</p></section>
+        <section className={card}><div className="flex items-start gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-300/10 text-violet-200">03</span><div><h3 className="text-lg font-semibold">Checklist de livraison</h3><p className="mt-1 text-sm text-white/40">Cochez vos étapes avant de remettre un travail.</p></div></div><div className="mt-5 space-y-3">{tasks.map(task=><label key={task} className="flex items-start gap-3 rounded-xl border border-white/[.07] p-3 text-sm text-white/65"><input type="checkbox" checked={checked.includes(task)} onChange={e=>setChecked(prev=>e.target.checked?[...prev,task]:prev.filter(x=>x!==task))} className="mt-0.5 accent-violet-400"/><span className={checked.includes(task)?"text-white/35 line-through":""}>{task}</span></label>)}</div><p className="mt-4 text-xs text-white/40">{checked.length} / {tasks.length} étapes terminées</p><button onClick={()=>setChecked([])} className="mt-2 text-xs text-accent-2 underline">Réinitialiser la checklist</button></section>
+      </div>
+    </div>
+  </div>;
+}
+
 // ---------- Page ----------
 
-type Tab = "overview" | "commandes" | "profil" | "prestations" | "recues";
+type Tab = "overview" | "atelier" | "commandes" | "profil" | "prestations" | "recues";
 
 export default function EspaceFreelancePage() {
   const router = useRouter();
@@ -639,6 +668,7 @@ export default function EspaceFreelancePage() {
   const approved = profile?.status === "approved";
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Vue d’ensemble" },
+    { id: "atelier", label: "ATLAS Studio" },
     { id: "commandes", label: "Mes commandes" },
     { id: "profil", label: profile ? "Mon profil freelance" : "Devenir freelance" },
     { id: "prestations", label: "Mes prestations" },
@@ -681,6 +711,7 @@ export default function EspaceFreelancePage() {
 
         <div className="mt-8">
           {tab === "overview" && <FreelanceOverview profile={profile} approved={approved} onNavigate={setTab} />}
+          {tab === "atelier" && <FreelanceStudio />}
           {tab === "commandes" && <MyOrders />}
           {tab === "profil" && (
             <ProfileForm key={profile?.id ?? "new"} initial={profile ?? null} onSaved={setProfile} />
