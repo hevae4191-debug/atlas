@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import storage
 from app.database import get_db
 from app.deps import get_current_user, require_admin
-from app.models import FreelancerProfile, Gig, GigOrder, PortfolioItem, User
+from app.models import FreelancerProfile, Gig, GigOrder, OrderMessage, PortfolioItem, User
 from app.ratelimit import RateLimiter, too_many
 
 router = APIRouter(prefix="/api/v1/freelance", tags=["freelance"])
