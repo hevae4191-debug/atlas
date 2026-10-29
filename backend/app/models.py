@@ -186,6 +186,25 @@ class FreelancerProfile(Base):
     )
 
 
+class PortfolioItem(Base):
+    __tablename__ = "portfolio_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    profile_id: Mapped[int] = mapped_column(
+        ForeignKey("freelancer_profiles.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(30), default="autre")
+    cover_file: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    cover_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    project_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    is_featured: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class Gig(Base):
     __tablename__ = "gigs"
 
