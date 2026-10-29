@@ -69,3 +69,13 @@ export async function fetchMe(): Promise<User | null> {
   if (!res.ok) return null;
   return res.json();
 }
+
+export async function updateMe(full_name: string): Promise<User> {
+  const res = await apiFetch("/users/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ full_name }),
+  });
+  if (!res.ok) throw new Error(await readError(res, "Impossible d'enregistrer votre profil."));
+  return res.json();
+}
