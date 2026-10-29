@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { logout, fetchMe, type User } from "@/lib/auth";
 import {
   CATEGORIES,
