@@ -547,16 +547,18 @@ function FreelanceOverview({ profile, approved, onNavigate }: { profile: Profile
   const pending = received.filter(o => o.status === "demandee").length;
   const ongoing = received.filter(o => ["acceptee", "livree"].includes(o.status)).length;
   const completed = received.filter(o => o.status === "terminee").length;
-  const card = "rounded-[1.35rem] border border-white/[.09] bg-[#0d0d14] p-5 sm:p-6";
+  const card = "relative overflow-hidden rounded-[1.5rem] border border-white/[.09] bg-gradient-to-br from-white/[.045] via-[#0d0d14] to-[#0d0d14] p-5 shadow-[0_24px_80px_-55px_rgba(0,0,0,.95)] sm:p-6";
+  const profileFields = [profile?.display_name, profile?.bio, profile?.skills, profile?.city, profile?.phone].filter((value) => Boolean(value && String(value).trim())).length;
+  const profileCompletion = Math.round((profileFields / 5) * 100);
   return <div className="space-y-6">
-    <section className="rounded-[1.6rem] border border-white/10 bg-gradient-to-br from-accent/15 via-[#0d0d14] to-accent-2/[.07] p-6 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[.22em] text-accent-2">Votre activité freelance</p>
+    <section className="relative isolate overflow-hidden rounded-[1.7rem] border border-white/10 bg-gradient-to-br from-[#21183b] via-[#0d0d14] to-[#101c25] p-6 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)] sm:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 -z-10 h-56 w-56 rounded-full bg-accent/20 blur-[85px]"/><p className="text-xs font-semibold uppercase tracking-[.22em] text-accent-2">Votre activité freelance</p>
       <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{profile ? `Bonjour ${profile.display_name.split(" ")[0]}.` : "Construisez votre profil professionnel."}</h2>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-white/50">{approved ? "Gérez votre catalogue, répondez aux commandes et suivez vos livraisons depuis un seul endroit." : "Complétez votre profil. Après validation par ATLAS, vous pourrez publier vos offres et les rendre visibles dans la vitrine."}</p>
       <div className="mt-5 flex flex-wrap gap-3"><button onClick={() => onNavigate("profil")} className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#09090f]">{profile ? "Modifier mon profil" : "Créer mon profil"}</button>{approved && <button onClick={() => onNavigate("prestations")} className={navLink}>Gérer mes prestations</button>}<button onClick={() => onNavigate("recues")} className={navLink}>Voir les commandes reçues</button></div>
     </section>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Prestations actives",value:gigs.filter(g=>g.is_active).length},{label:"Demandes à traiter",value:pending},{label:"Commandes en cours",value:ongoing},{label:"Commandes terminées",value:completed}].map(k=><article key={k.label} className={card}><p className="text-sm text-white/45">{k.label}</p><p className="mt-4 text-3xl font-semibold">{loading?"—":k.value}</p><p className="mt-1 text-xs text-white/35">Données de votre compte</p></article>)}</div>
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Prestations actives",value:gigs.filter(g=>g.is_active).length},{label:"Demandes à traiter",value:pending},{label:"Commandes en cours",value:ongoing},{label:"Commandes terminées",value:completed}].map(k=><article key={k.label} className={card}><div className="flex items-start justify-between gap-3"><p className="text-sm text-white/45">{k.label}</p><span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_16px_rgba(139,92,246,.75)]"/></div><p className="mt-5 text-3xl font-semibold tracking-tight text-white">{loading?"—":k.value}</p><p className="mt-1 text-xs text-white/35">Données de votre compte</p></article>)}</div>
+    <div className="grid gap-5 lg:grid-cols-[1.08fr_.92fr]">
       <section className={card}><h3 className="text-lg font-semibold">À faire en priorité</h3><p className="mt-1 text-sm text-white/40">Vos prochaines actions utiles.</p><div className="mt-5 space-y-3">
         {!profile && <button onClick={() => onNavigate("profil")} className="w-full rounded-xl border border-accent/30 bg-accent/[.07] p-4 text-left"><strong className="block text-sm">Compléter votre profil</strong><span className="mt-1 block text-xs text-white/45">Présentation, compétences, ville et contact.</span></button>}
         {profile && !approved && <div className="rounded-xl border border-amber-300/20 bg-amber-300/[.05] p-4"><strong className="block text-sm">Validation ATLAS</strong><span className="mt-1 block text-xs text-white/45">{profile.status === "pending" ? "Votre candidature attend la validation de l’équipe." : "Contactez ATLAS pour faire le point sur votre candidature."}</span></div>}
@@ -565,6 +567,12 @@ function FreelanceOverview({ profile, approved, onNavigate }: { profile: Profile
       </div></section>
       <section className={card}><h3 className="text-lg font-semibold">Votre catalogue</h3><p className="mt-1 text-sm text-white/40">Offres visibles sur la vitrine ATLAS.</p>{!approved?<p className="mt-5 rounded-xl border border-white/[.08] p-4 text-sm text-white/45">Le catalogue sera disponible après validation du profil.</p>:gigs.length?<div className="mt-4 space-y-3">{gigs.slice(0,3).map(g=><div key={g.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.08] p-4"><div><p className="text-sm font-medium">{g.title}</p><p className="mt-1 text-xs text-white/40">{formatXOF(g.price)} · {g.delivery_days} jour(s)</p></div><span className="text-[10px] text-white/40">{g.is_active?"Active":"Masquée"}</span></div>)}<button onClick={() => onNavigate("prestations")} className="text-sm text-accent-2 underline">Gérer mes prestations</button></div>:<p className="mt-5 rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/45">Aucune prestation pour le moment. Créez votre première offre.</p>}</section>
     </div>
+    <section className={card+" mt-5 bg-gradient-to-br from-accent/15 via-[#11101a] to-[#0d0d14]"}>
+      <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-semibold text-white">État de votre profil</h3><p className="mt-1 text-sm text-white/45">Complétez les informations utiles aux clients.</p></div><span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-lg font-semibold text-white">{profileCompletion}%</span></div>
+      <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#a78bfa] transition-all" style={{width: profileCompletion+"%"}}/></div>
+      <p className="mt-3 text-xs text-white/45">{profileFields} sur 5 éléments de profil renseignés.</p>
+      <button onClick={() => onNavigate("profil")} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2.5 text-sm font-medium text-white/80 transition hover:border-accent/40 hover:text-white">Améliorer mon profil <span aria-hidden="true">↗</span></button>
+    </section>
     <p className="text-xs text-white/30">Les statistiques reflètent les données enregistrées dans ATLAS. Les commandes terminées ne signifient pas nécessairement que le paiement a déjà été versé.</p>
   </div>;
 }
