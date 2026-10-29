@@ -15,9 +15,10 @@ export default function Hero() {
   return (
     <section aria-labelledby="atlas-hero-title" className="relative isolate overflow-hidden bg-[#f3f0e7] px-5 pb-14 pt-28 text-[#171622] sm:px-8 sm:pb-20 sm:pt-32 lg:min-h-[calc(100svh-1rem)] lg:px-10 lg:pb-16 lg:pt-36">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-40 -top-32 h-[34rem] w-[34rem] rounded-full bg-[#b9a8ff]/35 blur-3xl" />
-        <div className="absolute left-[24%] top-[42%] h-72 w-72 rounded-full bg-[#e5ef79]/35 blur-3xl" />
-        <div className="absolute inset-0 opacity-[0.14] [background-image:linear-gradient(rgba(23,22,34,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(23,22,34,0.12)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+        <div className="atlas-ambient-blob absolute -right-40 -top-32 h-[34rem] w-[34rem] rounded-full bg-[#b9a8ff]/40 blur-3xl" />
+        <div className="atlas-ambient-blob-delay absolute left-[24%] top-[42%] h-72 w-72 rounded-full bg-[#e5ef79]/40 blur-3xl" />
+        <div className="absolute -left-24 top-[16%] h-64 w-64 rounded-full bg-[#ff765c]/15 blur-3xl" />
+        <div className="atlas-ambient-grid absolute inset-0 opacity-[0.45]" />
       </div>
 
       <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:gap-5 xl:gap-12">
