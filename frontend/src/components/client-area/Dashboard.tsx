@@ -6,7 +6,8 @@ import { ArrowUpRight, BriefcaseBusiness, CalendarClock, CheckCircle2, CircleHel
 import type { Project } from "@/data/projects";
 import type { User } from "@/lib/auth";
 import { updateMe } from "@/lib/auth";
-import { createOrder, fetchGigs, fetchPublicPortfolio, formatXOF, type Gig, type PortfolioItem } from "@/lib/freelance-api";
+import { createOrder, fetchGigs, fetchMyOrders, fetchPublicPortfolio, formatXOF, type Gig, type Order, type PortfolioItem } from "@/lib/freelance-api";
+import OrderConversation from "@/components/freelance/OrderConversation";
 import { fetchProjects } from "@/lib/projects-api";
 import { ProgressBar, StatusBadge } from "./Primitives";
 import Timeline from "./Timeline";
@@ -14,7 +15,7 @@ import Deliverables from "./Deliverables";
 import SupportModal from "./SupportModal";
 import Invoices from "./Invoices";
 
-type View = "overview" | "discover" | "projects" | "invoices" | "files" | "profile";
+type View = "overview" | "discover" | "marketplace-orders" | "projects" | "invoices" | "files" | "profile";
 const panel = "rounded-[1.6rem] border border-white/[0.09] bg-[#0d0d14]/90 shadow-[0_24px_80px_-50px_rgba(0,0,0,.95)]";
 const metricPanel = "group relative overflow-hidden rounded-[1.4rem] border border-white/[.09] bg-gradient-to-br from-white/[.055] via-[#0d0d14] to-[#0d0d14] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/[.16] sm:p-6";
 const muted = "text-sm text-white/45";
@@ -56,6 +57,8 @@ export default function Dashboard({ user: initialUser, onLogout }: { user: User;
   const [portfolioProfile,setPortfolioProfile]=useState<Gig|null>(null);
   const [portfolioItems,setPortfolioItems]=useState<PortfolioItem[]|null>(null);
   const [portfolioLoading,setPortfolioLoading]=useState(false);
+  const [marketplaceOrders,setMarketplaceOrders]=useState<Order[]|null>(null);
+  const [marketplaceOrderError,setMarketplaceOrderError]=useState<string|null>(null);
   const active=useMemo(()=>projects.filter(p=>p.status!=="termine"),[projects]);
   const done=useMemo(()=>projects.filter(p=>p.status==="termine"),[projects]);
   const files=useMemo(()=>projects.flatMap(p=>p.deliverables).filter(d=>!d.isInvoice),[projects]);
@@ -66,7 +69,7 @@ export default function Dashboard({ user: initialUser, onLogout }: { user: User;
   async function submitOrder(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!selectedGig)return;setOrderBusy(true);setOrderMessage(null);try{await createOrder(selectedGig.id,brief.trim());setOrderMessage("Votre demande a été envoyée. Retrouvez-la dans vos commandes.");setSelectedGig(null);setBrief("")}catch(e){setOrderMessage(e instanceof Error?e.message:"Envoi impossible.");}finally{setOrderBusy(false)}}
   async function saveProfile(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setProfileMessage(null);try{const updated=await updateMe(name.trim());setUser(updated);setName(updated.full_name);setProfileMessage("Vos informations ont été enregistrées.")}catch(e){setProfileMessage(e instanceof Error?e.message:"Enregistrement impossible.")}finally{setSaving(false)}}
   const nav:{id:View;label:string;icon:typeof LayoutDashboard}[]=[
-    {id:"overview",label:"Vue d’ensemble",icon:LayoutDashboard},{id:"discover",label:"Trouver un freelance",icon:Compass},{id:"projects",label:"Mes projets",icon:FolderKanban},{id:"invoices",label:"Factures",icon:FileText},{id:"files",label:"Mes fichiers",icon:BriefcaseBusiness},{id:"profile",label:"Mon profil",icon:UserRound}
+    {id:"overview",label:"Vue d’ensemble",icon:LayoutDashboard},{id:"discover",label:"Trouver un freelance",icon:Compass},{id:"marketplace-orders",label:"Commandes freelance",icon:BriefcaseBusiness},{id:"projects",label:"Mes projets",icon:FolderKanban},{id:"invoices",label:"Factures",icon:FileText},{id:"files",label:"Mes fichiers",icon:BriefcaseBusiness},{id:"profile",label:"Mon profil",icon:UserRound}
   ];
   return <main className="atlas-dashboard-backdrop relative min-h-screen overflow-hidden px-4 pb-28 pt-20 sm:px-8 sm:pt-24 lg:px-10">
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><div className="atlas-ambient-blob absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[130px]"/><div className="atlas-ambient-blob-delay absolute -left-24 top-[35%] h-[24rem] w-[24rem] rounded-full bg-accent-2/10 blur-[120px]"/><div className="atlas-ambient-grid absolute inset-0 opacity-20"/></div>
