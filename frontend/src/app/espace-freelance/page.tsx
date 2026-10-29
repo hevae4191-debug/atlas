@@ -354,7 +354,7 @@ function Meta({ o }: { o: Order }) {
   );
 }
 
-function ReceivedOrders() {
+function ReceivedOrders({ userId }: { userId: number }) {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -443,7 +443,7 @@ function ReceivedOrders() {
   );
 }
 
-function MyOrders() {
+function MyOrders({ userId }: { userId: number }) {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
