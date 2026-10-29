@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import storage
 from app.database import get_db
 from app.deps import get_current_user, require_admin
-from app.models import FreelancerProfile, Gig, GigOrder, User
+from app.models import FreelancerProfile, Gig, GigOrder, PortfolioItem, User
 from app.ratelimit import RateLimiter, too_many
 
 router = APIRouter(prefix="/api/v1/freelance", tags=["freelance"])
@@ -65,6 +65,30 @@ class ProfileOut(BaseModel):
     city: str
     phone: str
     status: str
+
+
+class PortfolioIn(BaseModel):
+    title: str = Field(min_length=3, max_length=120)
+    description: str = Field(default="", max_length=2000)
+    category: str = Field(default="autre", max_length=30)
+    project_url: str | None = Field(default=None, max_length=500)
+    is_featured: bool = False
+
+    @model_validator(mode="after")
+    def validate_project_url(self) -> "PortfolioIn":
+        if self.project_url and not self.project_url.startswith(("https://", "http://")):
+            raise ValueError("Le lien doit commencer par https:// ou http://.")
+        return self
+
+
+class PortfolioOut(BaseModel):
+    id: int
+    profile_id: int
+    title: str
+    description: str
+    category: str
+    project_url: str | None
+    is_featured: bool
 
 
 class GigIn(BaseModel):
@@ -294,6 +318,102 @@ async def save_profile(
     await db.commit()
     await db.refresh(profile)
     return profile_out(profile)
+
+
+# ---------- Portfolio professionnel ----------
+
+
+def portfolio_out(item: PortfolioItem) -> PortfolioOut:
+    return PortfolioOut(
+        id=item.id,
+        profile_id=item.profile_id,
+        title=item.title,
+        description=item.description,
+        category=item.category,
+        project_url=item.project_url,
+        is_featured=item.is_featured,
+    )
+
+
+@router.get("/profiles/{profile_id}/portfolio")
+async def public_portfolio(
+    profile_id: int, db: AsyncSession = Depends(get_db)
+) -> list[PortfolioOut]:
+    profile = await db.get(FreelancerProfile, profile_id)
+    if profile is None or profile.status != "approved":
+        raise HTTPException(status_code=404, detail="Profil introuvable.")
+    rows = await db.scalars(
+        select(PortfolioItem)
+        .where(PortfolioItem.profile_id == profile_id)
+        .order_by(PortfolioItem.is_featured.desc(), PortfolioItem.created_at.desc())
+        .limit(30)
+    )
+    return [portfolio_out(item) for item in rows]
+
+
+@router.get("/me/portfolio")
+async def my_portfolio(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[PortfolioOut]:
+    profile = await get_profile(db, user)
+    if profile is None:
+        return []
+    rows = await db.scalars(
+        select(PortfolioItem)
+        .where(PortfolioItem.profile_id == profile.id)
+        .order_by(PortfolioItem.is_featured.desc(), PortfolioItem.created_at.desc())
+    )
+    return [portfolio_out(item) for item in rows]
+
+
+@router.post("/me/portfolio", status_code=status.HTTP_201_CREATED)
+async def create_portfolio_item(
+    payload: PortfolioIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PortfolioOut:
+    profile = await get_profile(db, user)
+    if profile is None:
+        raise HTTPException(status_code=403, detail="Créez d'abord votre profil freelance.")
+    item = PortfolioItem(profile_id=profile.id, **payload.model_dump())
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return portfolio_out(item)
+
+
+@router.put("/me/portfolio/{item_id}")
+async def update_portfolio_item(
+    item_id: int,
+    payload: PortfolioIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PortfolioOut:
+    profile = await get_profile(db, user)
+    item = await db.get(PortfolioItem, item_id)
+    if profile is None or item is None or item.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail="Réalisation introuvable.")
+    for key, value in payload.model_dump().items():
+        setattr(item, key, value)
+    await db.commit()
+    await db.refresh(item)
+    return portfolio_out(item)
+
+
+@router.delete("/me/portfolio/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_portfolio_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> Response:
+    profile = await get_profile(db, user)
+    item = await db.get(PortfolioItem, item_id)
+    if profile is None or item is None or item.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail="Réalisation introuvable.")
+    await db.delete(item)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------- Prestations du freelance ----------
