@@ -47,14 +47,27 @@ export default function FreelanceCta() {
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.6 }}
             >
-              Votre talent mérite
-              <span className="mt-1 block text-white/45">de nouvelles opportunités.</span>
+              Transformez vos compétences
+              <span className="mt-1 block text-white/45">en projets concrets.</span>
             </motion.h2>
             <p className="mt-6 max-w-xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-              Designers, graphistes et créateurs du Mali et d&apos;Afrique de l&apos;Ouest : publiez vos prestations (logos, affiches, flyers, filtres Snapchat...) et trouvez des clients. Commission d&apos;ATLAS : {COMMISSION_PERCENT} % seulement.
+              Designers, graphistes et créateurs du Mali et d&apos;Afrique de l&apos;Ouest : présentez vos prestations, recevez des commandes et développez votre activité au sein de la marketplace ATLAS.
             </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-accent/30 bg-accent/10 p-4 sm:p-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-200">Commission ATLAS</p>
+                <p className="mt-2 text-4xl font-bold tracking-tight text-white">{COMMISSION_PERCENT} %</p>
+                <p className="mt-2 text-xs leading-5 text-white/55">Une commission claire sur chaque commande réalisée via la plateforme.</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent-2/20 bg-accent-2/[0.07] text-accent-2"><CreditCard className="h-4 w-4" /></span>
+                <p className="mt-3 text-sm font-semibold text-white">Paiement suivi par ATLAS</p>
+                <p className="mt-2 text-xs leading-5 text-white/55">Le versement au freelance intervient après validation de la livraison, selon le statut de la commande.</p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
               {TIERS.map((tier, index) => (
                 <motion.div
                   key={tier.id}
@@ -75,7 +88,7 @@ export default function FreelanceCta() {
                 href="/inscription?next=/espace-freelance"
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#0a0a10] transition hover:-translate-y-0.5 hover:bg-white/90"
               >
-                Devenir freelance
+                Créer mon profil Freelance
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
