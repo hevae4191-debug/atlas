@@ -1,9 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, Globe2, Plane, Ticket } from "lucide-react";
+import { ArrowUpRight, Building2, Globe2, Plane, Ticket } from "lucide-react";
 
 const entities = [
+  {
+    name: "MMD FARAFINNA YIRIWA",
+    role: "Structure de référence de l'écosystème",
+    text: "Partenaire déclaré d'ATLAS, MMD FARAFINNA YIRIWA relie des activités complémentaires au sein d'un écosystème entrepreneurial malien.",
+    href: "https://mmd-farafinna.com/",
+    cta: "Découvrir MMD",
+    icon: Building2,
+    tag: "Écosystème",
+    tone: "from-sky-300/15 to-transparent",
+  },
   {
     name: "HEVAE ML",
     role: "Agence de voyage et d'accompagnement étudiant",
@@ -41,19 +51,19 @@ export default function Partnership() {
           <div>
             <p className="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent-2 sm:text-xs">
               <span className="h-px w-8 bg-accent-2/70" />
-              Un écosystème complémentaire
+              Un écosystème qui avance ensemble
             </p>
             <h2 className="text-4xl font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
-              Des projets liés
-              <span className="block text-white/45">par une même ambition.</span>
+              Ils construisent leur croissance
+              <span className="block text-white/45">avec ATLAS.</span>
             </h2>
           </div>
           <p className="max-w-2xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-            ATLAS est partenaire de MMD FARAFINNA YIRIWA, entreprise malienne active dans la digitalisation, l&apos;agro-business, le tracking et le commerce général.
+            Un écosystème d'acteurs complémentaires qui s'appuient sur le numérique, les services et la mise en relation pour développer leurs activités.
           </p>
         </motion.div>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:mt-16">
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:mt-16 lg:grid-cols-3">
           {entities.map((entity, index) => {
             const Icon = entity.icon;
             return (
