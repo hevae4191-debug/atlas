@@ -19,7 +19,7 @@ const googleCode = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ATLAS | Agence digitale, boutique et freelances à Bamako, Mali",
+    default: "ATLAS | Marketplace de talents digitaux en Afrique",
     template: "%s | ATLAS",
   },
   description: SITE_DESCRIPTION,
@@ -28,13 +28,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "fr_FR",
-    title: "ATLAS | Agence digitale, boutique et freelances à Bamako, Mali",
+    title: "ATLAS | Marketplace de talents digitaux en Afrique",
     description: SITE_DESCRIPTION,
     images: [{ url: "/logo.jpeg", alt: "Logo ATLAS" }],
   },
   twitter: {
     card: "summary",
-    title: "ATLAS | Agence digitale à Bamako",
+    title: "ATLAS | Marketplace technologique en Afrique",
     description: SITE_DESCRIPTION,
   },
   verification: googleCode ? { google: googleCode } : undefined,
