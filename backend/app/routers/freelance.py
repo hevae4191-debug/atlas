@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import storage
 from app.database import get_db
 from app.deps import get_current_user, require_admin
-from app.models import FreelancerProfile, Gig, GigOrder, User
+from app.models import FreelancerProfile, Gig, GigOrder, OrderMessage, PortfolioItem, User
 from app.ratelimit import RateLimiter, too_many
 
 router = APIRouter(prefix="/api/v1/freelance", tags=["freelance"])
@@ -67,6 +67,30 @@ class ProfileOut(BaseModel):
     status: str
 
 
+class PortfolioIn(BaseModel):
+    title: str = Field(min_length=3, max_length=120)
+    description: str = Field(default="", max_length=2000)
+    category: str = Field(default="autre", max_length=30)
+    project_url: str | None = Field(default=None, max_length=500)
+    is_featured: bool = False
+
+    @model_validator(mode="after")
+    def validate_project_url(self) -> "PortfolioIn":
+        if self.project_url and not self.project_url.startswith(("https://", "http://")):
+            raise ValueError("Le lien doit commencer par https:// ou http://.")
+        return self
+
+
+class PortfolioOut(BaseModel):
+    id: int
+    profile_id: int
+    title: str
+    description: str
+    category: str
+    project_url: str | None
+    is_featured: bool
+
+
 class GigIn(BaseModel):
     title: str = Field(min_length=3, max_length=150)
     description: str = Field(default="", max_length=3000)
@@ -87,6 +111,7 @@ class GigIn(BaseModel):
 
 class GigOut(BaseModel):
     id: int
+    profile_id: int
     title: str
     description: str
     category: str
@@ -184,6 +209,7 @@ def gig_out(
     avg, cnt, done = st.get(p.id, (None, 0, 0))
     return GigOut(
         id=g.id,
+        profile_id=p.id,
         title=g.title,
         description=g.description,
         category=g.category,
@@ -294,6 +320,102 @@ async def save_profile(
     await db.commit()
     await db.refresh(profile)
     return profile_out(profile)
+
+
+# ---------- Portfolio professionnel ----------
+
+
+def portfolio_out(item: PortfolioItem) -> PortfolioOut:
+    return PortfolioOut(
+        id=item.id,
+        profile_id=item.profile_id,
+        title=item.title,
+        description=item.description,
+        category=item.category,
+        project_url=item.project_url,
+        is_featured=item.is_featured,
+    )
+
+
+@router.get("/profiles/{profile_id}/portfolio")
+async def public_portfolio(
+    profile_id: int, db: AsyncSession = Depends(get_db)
+) -> list[PortfolioOut]:
+    profile = await db.get(FreelancerProfile, profile_id)
+    if profile is None or profile.status != "approved":
+        raise HTTPException(status_code=404, detail="Profil introuvable.")
+    rows = await db.scalars(
+        select(PortfolioItem)
+        .where(PortfolioItem.profile_id == profile_id)
+        .order_by(PortfolioItem.is_featured.desc(), PortfolioItem.created_at.desc())
+        .limit(30)
+    )
+    return [portfolio_out(item) for item in rows]
+
+
+@router.get("/me/portfolio")
+async def my_portfolio(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[PortfolioOut]:
+    profile = await get_profile(db, user)
+    if profile is None:
+        return []
+    rows = await db.scalars(
+        select(PortfolioItem)
+        .where(PortfolioItem.profile_id == profile.id)
+        .order_by(PortfolioItem.is_featured.desc(), PortfolioItem.created_at.desc())
+    )
+    return [portfolio_out(item) for item in rows]
+
+
+@router.post("/me/portfolio", status_code=status.HTTP_201_CREATED)
+async def create_portfolio_item(
+    payload: PortfolioIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PortfolioOut:
+    profile = await get_profile(db, user)
+    if profile is None:
+        raise HTTPException(status_code=403, detail="Créez d'abord votre profil freelance.")
+    item = PortfolioItem(profile_id=profile.id, **payload.model_dump())
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return portfolio_out(item)
+
+
+@router.put("/me/portfolio/{item_id}")
+async def update_portfolio_item(
+    item_id: int,
+    payload: PortfolioIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PortfolioOut:
+    profile = await get_profile(db, user)
+    item = await db.get(PortfolioItem, item_id)
+    if profile is None or item is None or item.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail="Réalisation introuvable.")
+    for key, value in payload.model_dump().items():
+        setattr(item, key, value)
+    await db.commit()
+    await db.refresh(item)
+    return portfolio_out(item)
+
+
+@router.delete("/me/portfolio/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_portfolio_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> Response:
+    profile = await get_profile(db, user)
+    item = await db.get(PortfolioItem, item_id)
+    if profile is None or item is None or item.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail="Réalisation introuvable.")
+    await db.delete(item)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------- Prestations du freelance ----------
@@ -620,6 +742,77 @@ async def order_file(
         media_type=DELIVERY_TYPES.get(ext, (b"", "application/octet-stream"))[1],
         filename=order.delivery_name or f"livraison{ext}",
     )
+
+
+
+# ---------- Conversation liée à une commande ----------
+
+
+class MessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=3000)
+
+
+class MessageOut(BaseModel):
+    id: int
+    order_id: int
+    sender_id: int
+    sender_name: str
+    body: str
+    created_at: datetime
+
+
+async def accessible_order(
+    order_id: int, db: AsyncSession, user: User
+) -> tuple[GigOrder, FreelancerProfile]:
+    order = await db.get(GigOrder, order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Commande introuvable.")
+    profile = await db.get(FreelancerProfile, order.profile_id)
+    if profile is None or (user.role != "admin" and order.client_id != user.id and profile.user_id != user.id):
+        raise HTTPException(status_code=404, detail="Commande introuvable.")
+    return order, profile
+
+
+@router.get("/orders/{order_id}/messages")
+async def list_order_messages(
+    order_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[MessageOut]:
+    order, profile = await accessible_order(order_id, db, user)
+    rows = (await db.execute(
+        select(OrderMessage, User)
+        .join(User, OrderMessage.sender_id == User.id)
+        .where(OrderMessage.order_id == order.id)
+        .order_by(OrderMessage.created_at.asc(), OrderMessage.id.asc())
+        .limit(300)
+    )).all()
+    return [
+        MessageOut(id=m.id, order_id=m.order_id, sender_id=m.sender_id,
+                   sender_name=u.full_name, body=m.body, created_at=m.created_at)
+        for m, u in rows
+    ]
+
+
+@router.post("/orders/{order_id}/messages", status_code=status.HTTP_201_CREATED)
+async def send_order_message(
+    order_id: int,
+    payload: MessageIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MessageOut:
+    order, profile = await accessible_order(order_id, db, user)
+    if order.status in ("terminee", "annulee", "refusee"):
+        raise HTTPException(status_code=409, detail="Cette commande est clôturée : la conversation est en lecture seule.")
+    body = payload.body.strip()
+    if not body:
+        raise HTTPException(status_code=422, detail="Le message ne peut pas être vide.")
+    message = OrderMessage(order_id=order.id, sender_id=user.id, body=body)
+    db.add(message)
+    await db.commit()
+    await db.refresh(message)
+    return MessageOut(id=message.id, order_id=message.order_id, sender_id=message.sender_id,
+                      sender_name=user.full_name, body=message.body, created_at=message.created_at)
 
 
 # ---------- Administration ----------
