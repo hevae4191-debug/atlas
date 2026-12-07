@@ -52,7 +52,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
-:root[data-theme="dark"] html { color-scheme: dark; }
+:root[data-theme="dark"] { color-scheme: dark; }
 body {
   margin: 0;
   min-width: 320px;

@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
   return [
     entry("", 1),
+    entry("/library", 0.95),
+    entry("/ai", 0.95),
     entry("/boutique", 0.9),
     entry("/freelances", 0.9),
     ...packs.map((p) => entry(`/services/${p.slug}`, 0.8)),
