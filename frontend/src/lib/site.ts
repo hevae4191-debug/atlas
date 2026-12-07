@@ -1,5 +1,5 @@
 const deployedUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
+  ? "https://" + process.env.VERCEL_URL
   : undefined;
 
 export const SITE_URL = (
@@ -9,4 +9,4 @@ export const SITE_URL = (
 export const SITE_NAME = "ATLAS";
 
 export const SITE_DESCRIPTION =
-  "ATLAS, agence digitale à Bamako (Mali) : création de site web, de logo et d'affiches, visibilité sur les réseaux sociaux, boutique en ligne et freelances du Mali et d'Afrique de l'Ouest.";
+  "ATLAS est une plateforme numérique pour explorer des ressources sélectionnées, découvrir des outils d’intelligence artificielle et accéder progressivement à de nouveaux univers de création et d’apprentissage.";

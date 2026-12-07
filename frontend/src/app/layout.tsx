@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { ThemeProvider } from "@/components/platform/ThemeProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
-import ScrollProgress from "@/components/layout/ScrollProgress";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,12 +14,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const googleCode = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION;
+const themeBootstrap = [
+  "try {",
+  "  var saved = localStorage.getItem('atlas-theme') || 'auto';",
+  "  var valid = ['auto', 'dark', 'light'].indexOf(saved) !== -1;",
+  "  var mode = valid ? saved : 'auto';",
+  "  var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);",
+  "  document.documentElement.dataset.theme = dark ? 'dark' : 'light';",
+  "  document.documentElement.dataset.themeMode = mode;",
+  "  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';",
+  "} catch (e) {}",
+].join("\\n");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ATLAS | Agence digitale, boutique et freelances à Bamako, Mali",
+    default: "ATLAS — Explore. Create. Connect.",
     template: "%s | ATLAS",
   },
   description: SITE_DESCRIPTION,
@@ -28,28 +38,25 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "fr_FR",
-    title: "ATLAS | Agence digitale, boutique et freelances à Bamako, Mali",
+    title: "ATLAS — Explore. Create. Connect.",
     description: SITE_DESCRIPTION,
     images: [{ url: "/logo.jpeg", alt: "Logo ATLAS" }],
   },
   twitter: {
     card: "summary",
-    title: "ATLAS | Agence digitale à Bamako",
+    title: "ATLAS — Explore. Create. Connect.",
     description: SITE_DESCRIPTION,
   },
-  verification: googleCode ? { google: googleCode } : undefined,
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" data-scroll-behavior="smooth">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <ScrollProgress />
-        {children}
+    <html lang="fr" suppressHydrationWarning>
+      <body className={geistSans.variable + " " + geistMono.variable + " antialiased"}>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
