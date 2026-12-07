@@ -9,7 +9,7 @@ on:
       - "docs/preproduction.md"
       - ".github/workflows/backend-checks.yml"
   push:
-    branches: ["design/homepage-hero-premium"]
+    branches: ["design/homepage-hero-premium", "refonte/chatgpt-atlas-2.0", "refonte/claude-atlas-2.0"]
     paths:
       - "backend/**"
       - "docker-compose.staging.yml"

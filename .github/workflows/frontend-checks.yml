@@ -7,7 +7,7 @@ on:
       - "frontend/**"
       - ".github/workflows/frontend-checks.yml"
   push:
-    branches: ["design/homepage-hero-premium"]
+    branches: ["design/homepage-hero-premium", "refonte/chatgpt-atlas-2.0", "refonte/claude-atlas-2.0"]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-checks.yml"
