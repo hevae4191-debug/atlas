@@ -20,7 +20,7 @@ const jsonLd = {
   "@type": "Organization",
   name: "ATLAS",
   url: SITE_URL,
-  logo: \`\${SITE_URL}/logo.jpeg\`,
+  logo: SITE_URL + "/logo.jpeg",
   description: SITE_DESCRIPTION,
   email: COMPANY.email,
   telephone: COMPANY.phone,

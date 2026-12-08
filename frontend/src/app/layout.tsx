@@ -60,7 +60,7 @@ export default function RootLayout({
   return (
     <html lang="fr" data-scroll-behavior="smooth">
       <body
-        className={\`\${geistSans.variable} \${geistMono.variable} \${gloock.variable} \${hanken.variable} antialiased\`}
+        className={[geistSans.variable, geistMono.variable, gloock.variable, hanken.variable, "antialiased"].join(" ")}
       >
         {children}
       </body>
