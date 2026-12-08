@@ -1,0 +1,21 @@
+LOT 1 : fondations (nettoyage, intégration continue, documents de référence)
+
+Ce lot n'ajoute que des fichiers et supprime quatre fichiers vides.
+Il ne modifie aucun code existant : le site et l'API ne changent pas.
+
+Contenu
+  .github/workflows/ci.yml        intégration continue (informative)
+  DESIGN.md                       direction artistique JIGI
+  docs/JIGI-plan-phase-1.md       plan et décisions
+  SUPPRIMER.txt                   les 4 fichiers vides à retirer
+
+Application (depuis GitHub, sans ordinateur)
+  1. Dans le dépôt : menu des branches, créer la branche « jigi/fondations » depuis main.
+  2. Sur cette branche : Add file, Upload files. Glisser les dossiers .github et docs,
+     et le fichier DESIGN.md. Valider (commit) sur la branche.
+  3. Supprimer les 4 fichiers vides : ouvrir chacun, icône corbeille, valider sur la branche.
+  4. Ouvrir une Pull request vers main. Regarder l'onglet « Actions » : la CI s'exécute.
+  5. Ne fusionner (merge) qu'après avoir relu. Rien ne doit toucher la production avant.
+
+Si GitHub refuse le dossier .github à l'upload sur mobile, créer le fichier à la main :
+  Add file, Create new file, nom : .github/workflows/ci.yml, coller le contenu.
