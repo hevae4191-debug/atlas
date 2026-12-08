@@ -3,16 +3,24 @@ import { Geist, Geist_Mono, Gloock, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
-// Polices du héros JIGI ; Geist reste la police du reste du site.
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// Polices du héros JIGI (lot 2). Geist reste la police du reste du site.
 const gloock = Gloock({
   variable: "--font-gloock",
   weight: "400",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
+
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
   weight: ["400", "500", "700"],
@@ -52,16 +60,7 @@ export default function RootLayout({
   return (
     <html lang="fr" data-scroll-behavior="smooth">
       <body
-        className={
-          geistSans.variable +
-          " " +
-          geistMono.variable +
-          " " +
-          gloock.variable +
-          " " +
-          hanken.variable +
-          " antialiased"
-        }
+        className={\`\${geistSans.variable} \${geistMono.variable} \${gloock.variable} \${hanken.variable} antialiased\`}
       >
         {children}
       </body>
