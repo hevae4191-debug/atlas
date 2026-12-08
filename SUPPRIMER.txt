@@ -1,0 +1,5 @@
+À supprimer à la racine du dépôt (fichiers vides créés par erreur, aucun code ne les utilise) :
+  from
+  import
+  Navbar
+  @/                (le dossier « @ » : il ne contient que @/components/layout/Navbar, vide)
