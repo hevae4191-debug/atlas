@@ -5,7 +5,6 @@ import {
   useEffect,
   useRef,
   useSyncExternalStore,
-  type CSSProperties,
 } from "react";
 import s from "./jigi-hero.module.css";
 
@@ -19,158 +18,199 @@ type NetInfo = {
 };
 type Nav = Navigator & { connection?: NetInfo; deviceMemory?: number };
 
-// Niveau d'animation : statique si l'utilisateur réduit les animations,
-// léger si connexion lente / économie de données / peu de mémoire, sinon complet.
 function detectTier(): Tier {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return "static";
   }
+
   const nav = navigator as Nav;
-  const c = nav.connection;
-  const slow =
-    Boolean(c?.saveData) ||
-    /^(slow-2g|2g|3g)$/.test(c?.effectiveType ?? "") ||
+  const connection = nav.connection;
+  const limited =
+    Boolean(connection?.saveData) ||
+    /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "") ||
     (nav.deviceMemory !== undefined && nav.deviceMemory <= 2);
-  return slow ? "lite" : "full";
+
+  return limited ? "lite" : "full";
 }
 
-function subscribe(cb: () => void) {
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const c = (navigator as Nav).connection;
-  mq.addEventListener("change", cb);
-  c?.addEventListener?.("change", cb);
+function subscribe(onChange: () => void) {
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+  const connection = (navigator as Nav).connection;
+
+  motionPreference.addEventListener("change", onChange);
+  connection?.addEventListener?.("change", onChange);
+
   return () => {
-    mq.removeEventListener("change", cb);
-    c?.removeEventListener?.("change", cb);
+    motionPreference.removeEventListener("change", onChange);
+    connection?.removeEventListener?.("change", onChange);
   };
 }
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const VARS = ["--p", "--a", "--b", "--k", "--s"];
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const PROGRESS_VARS = ["--p", "--a", "--b", "--k", "--s"];
 
 export default function JigiHero() {
-  // Côté serveur et à l'hydratation : « static » (contenu complet, aucune animation).
-  const tier = useSyncExternalStore<Tier>(subscribe, detectTier, () => "static");
+  // Le contenu est complet côté serveur. Les animations s'activent après hydratation.
+  const tier = useSyncExternalStore<Tier>(
+    subscribe,
+    detectTier,
+    () => "static",
+  );
   const sceneRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (tier !== "full") return;
+
     const scene = sceneRef.current;
     if (!scene) return;
 
-    let top = 0;
-    let span = 1;
-    let target = 0;
-    let cur = 0;
-    let raf = 0;
+    let sceneTop = 0;
+    let scrollRange = 1;
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let animationFrame = 0;
+    let previousFrameTime = 0;
 
     const measure = () => {
-      top = scene.getBoundingClientRect().top + window.scrollY;
-      span = Math.max(1, scene.offsetHeight - window.innerHeight);
+      sceneTop = scene.getBoundingClientRect().top + window.scrollY;
+      scrollRange = Math.max(1, scene.offsetHeight - window.innerHeight);
     };
-    // Une seule valeur de progression (p) ; les autres en sont dérivées.
-    const apply = (p: number) => {
-      const st = scene.style;
-      st.setProperty("--p", p.toFixed(4));
-      st.setProperty("--a", clamp(p / 0.3).toFixed(4));
-      st.setProperty("--b", clamp((p - 0.02) / 0.26).toFixed(4));
-      st.setProperty("--k", clamp((p - 0.2) / 0.7).toFixed(4));
-      st.setProperty("--s", clamp((p - 0.4) / 0.2).toFixed(4));
+
+    const applyProgress = (progress: number) => {
+      const style = scene.style;
+      style.setProperty("--p", progress.toFixed(4));
+      style.setProperty("--a", clamp(progress / 0.32).toFixed(4));
+      style.setProperty("--b", clamp((progress - 0.025) / 0.29).toFixed(4));
+      style.setProperty("--k", clamp((progress - 0.16) / 0.72).toFixed(4));
+      style.setProperty("--s", clamp((progress - 0.43) / 0.22).toFixed(4));
     };
-    const loop = () => {
-      cur += (target - cur) * 0.14; // lissage : le mouvement rattrape le doigt en douceur
-      if (Math.abs(target - cur) < 0.0004) cur = target;
-      apply(cur);
-      raf = cur === target ? 0 : requestAnimationFrame(loop);
+
+    // Lissage dépendant du temps : même réponse sur écran 60 Hz ou 120 Hz,
+    // avec moins de retard que l'interpolation fixe du prototype.
+    const animate = (now: number) => {
+      const elapsed =
+        previousFrameTime === 0 ? 16.67 : Math.min(40, now - previousFrameTime);
+      previousFrameTime = now;
+
+      const response = 1 - Math.exp(-elapsed / 42);
+      currentProgress += (targetProgress - currentProgress) * response;
+
+      if (Math.abs(targetProgress - currentProgress) < 0.0006) {
+        currentProgress = targetProgress;
+      }
+
+      applyProgress(currentProgress);
+
+      if (currentProgress === targetProgress) {
+        animationFrame = 0;
+        previousFrameTime = 0;
+      } else {
+        animationFrame = requestAnimationFrame(animate);
+      }
     };
+
     const onScroll = () => {
-      target = clamp((window.scrollY - top) / span);
-      if (!raf) raf = requestAnimationFrame(loop);
+      targetProgress = clamp((window.scrollY - sceneTop) / scrollRange);
+      if (!animationFrame) {
+        animationFrame = requestAnimationFrame(animate);
+      }
     };
+
     const onResize = () => {
       measure();
       onScroll();
     };
 
     measure();
-    target = clamp((window.scrollY - top) / span);
-    cur = target;
-    apply(cur);
+    targetProgress = clamp((window.scrollY - sceneTop) / scrollRange);
+    currentProgress = targetProgress;
+    applyProgress(currentProgress);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(raf);
-      VARS.forEach((v) => scene.style.removeProperty(v));
+      cancelAnimationFrame(animationFrame);
+      PROGRESS_VARS.forEach((variable) => {
+        scene.style.removeProperty(variable);
+      });
     };
   }, [tier]);
-
-  const line = (i: number): CSSProperties => ({ ["--i" as string]: i });
 
   return (
     <section
       ref={sceneRef}
-      className={`${s.scene} ${s[tier]}`}
-      aria-label="Présentation"
+      className={\`\${s.scene} \${s[tier]}\`}
+      aria-label="Présentation de JIGI"
     >
       <div className={s.stage}>
         <div className={s.dusk} aria-hidden="true" />
         <div className={s.light} aria-hidden="true" />
-        <div className={`${s.pl} ${s.p1}`} aria-hidden="true" />
-        <div className={`${s.pl} ${s.p2}`} aria-hidden="true" />
-        <div className={`${s.pl} ${s.p3}`} aria-hidden="true" />
+        <div className={\`\${s.pl} \${s.p1}\`} aria-hidden="true" />
+        <div className={\`\${s.pl} \${s.p2}\`} aria-hidden="true" />
+        <div className={\`\${s.pl} \${s.p3}\`} aria-hidden="true" />
+
         <div className={s.obj} aria-hidden="true">
           <div className={s.float}>
             <div className={s.sunw}>
               <div className={s.sun} />
             </div>
-            <div className={`${s.bw} ${s.bw1}`}>
-              <div className={`${s.band} ${s.b1}`} />
+            <div className={\`\${s.bw} \${s.bw1}\`}>
+              <div className={\`\${s.band} \${s.b1}\`} />
             </div>
-            <div className={`${s.bw} ${s.bw2}`}>
-              <div className={`${s.band} ${s.b2}`} />
+            <div className={\`\${s.bw} \${s.bw2}\`}>
+              <div className={\`\${s.band} \${s.b2}\`} />
             </div>
-            <div className={`${s.bw} ${s.bw3}`}>
-              <div className={`${s.band} ${s.b3}`} />
+            <div className={\`\${s.bw} \${s.bw3}\`}>
+              <div className={\`\${s.band} \${s.b3}\`} />
             </div>
           </div>
         </div>
+
         <div className={s.vig} aria-hidden="true" />
         <div className={s.grain} aria-hidden="true" />
 
         <div className={s.copy}>
           <div className={s.wrap}>
             <h1 className={s.h1}>
-              <span style={line(0)}>Trouvez.</span>
-              <span style={line(1)}>Engagez.</span>
-              <span style={line(2)}>Facturez.</span>
+              <span>Trouvez.</span>
+              <span>Collaborez.</span>
+              <span>Créez.</span>
             </h1>
-            <p className={`${s.lede} ${s.fxb}`}>
-              {"Prestataires, projets et factures au même endroit. Pensé pour l’Afrique francophone."}
+
+            <p className={\`\${s.lede} \${s.fxb}\`}>
+              Découvrez des prestataires et des services numériques pour faire
+              avancer vos projets, au Mali et dans l’espace francophone.
             </p>
-            <div className={`${s.cta} ${s.fxb}`}>
-              <Link href="/freelances" className={`${s.btn} ${s.btnP}`}>
-                Trouver un prestataire
+
+            <div className={\`\${s.cta} \${s.fxb}\`}>
+              <Link href="/freelances" className={\`\${s.btn} \${s.btnP}\`}>
+                Explorer les prestataires
               </Link>
               <Link
                 href="/inscription?next=/espace-freelance"
-                className={`${s.btn} ${s.btnS}`}
+                className={\`\${s.btn} \${s.btnS}\`}
               >
-                Proposer mes services
+                Devenir prestataire
               </Link>
             </div>
+
             <p className={s.s2b}>
-              {"Un seul compte pour trouver, travailler et être payé."}
+              Un projet mérite le bon savoir-faire.
             </p>
           </div>
         </div>
 
         <div className={s.s2}>
           <div className={s.wrap}>
-            <p>{"Un seul compte pour trouver, travailler et être payé."}</p>
+            <p>Un projet mérite le bon savoir-faire.</p>
           </div>
         </div>
+
         <div className={s.fade} aria-hidden="true" />
       </div>
     </section>
