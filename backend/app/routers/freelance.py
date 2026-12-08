@@ -234,6 +234,17 @@ def order_out(o: GigOrder, client_name: str, freelancer_name: str) -> OrderOut:
     )
 
 
+def can_access_order_file(
+    user: User, order: GigOrder, profile: FreelancerProfile | None
+) -> bool:
+    """Only the client, the order's freelancer, or an admin may download delivery."""
+    return (
+        user.role == "admin"
+        or order.client_id == user.id
+        or (profile is not None and profile.user_id == user.id)
+    )
+
+
 # ---------- Public ----------
 
 
@@ -601,12 +612,7 @@ async def order_file(
     ):
         raise not_found
     profile = await db.get(FreelancerProfile, order.profile_id)
-    allowed = (
-        user.role == "admin"
-        or order.client_id == user.id
-        or (profile is not None and profile.user_id == user.id)
-    )
-    if not allowed:
+    if not can_access_order_file(user, order, profile):
         raise not_found
     ext = os.path.splitext(order.delivery_file)[1].lower()
     return await storage.serve(

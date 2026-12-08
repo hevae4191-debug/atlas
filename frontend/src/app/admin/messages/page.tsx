@@ -17,7 +17,7 @@ import {
 type Tab = "messages" | "tickets";
 
 const navLink =
-  "rounded-full border border-border px-5 py-2 text-sm hover:border-accent";
+  "rounded-full border border-white/10 bg-white/[0.02] px-4 py-2.5 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white";
 
 const statusLabels: Record<TicketStatus, string> = {
   ouvert: "Ouvert",
@@ -102,7 +102,7 @@ export default function AdminMessagesPage() {
 
   if (!user || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-muted">
+      <main className="flex min-h-screen items-center justify-center text-white/45">
         Chargement...
       </main>
     );
@@ -111,9 +111,9 @@ export default function AdminMessagesPage() {
   const openCount = tickets.filter((t) => t.status !== "resolu").length;
 
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#07070b] px-5 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-28 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-[#0d0d14] p-6 sm:p-8">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-accent-2">
               Administration
@@ -121,7 +121,7 @@ export default function AdminMessagesPage() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
               Boîte de réception
             </h1>
-            <p className="mt-1 text-sm text-muted">Connecté : {user.email}</p>
+            <p className="mt-1 text-sm text-white/45">Connecté : {user.email}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/admin" className={navLink}>
@@ -153,7 +153,7 @@ export default function AdminMessagesPage() {
               className={`rounded-full px-5 py-2 text-sm font-medium ${
                 tab === t.id
                   ? "bg-accent text-white"
-                  : "border border-border text-muted hover:text-foreground"
+                  : "border border-white/10 text-white/45 hover:text-white"
               }`}
             >
               {t.label}
@@ -161,12 +161,12 @@ export default function AdminMessagesPage() {
           ))}
         </nav>
 
-        {error && <p className="mt-6 text-sm text-red-400">{error}</p>}
+        {error && <p className="mt-6 text-sm text-red-300">{error}</p>}
 
         <div className="mt-8">
           {tab === "tickets" ? (
             tickets.length === 0 ? (
-              <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+              <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
                 Aucun ticket pour l&apos;instant.
               </p>
             ) : (
@@ -174,15 +174,15 @@ export default function AdminMessagesPage() {
                 {tickets.map((t) => (
                   <li
                     key={t.id}
-                    className="rounded-2xl border border-border bg-surface p-5"
+                    className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium">{t.subject}</p>
-                        <p className="mt-1 text-sm text-muted">
+                        <p className="mt-1 text-sm text-white/45">
                           {t.user_name} · {t.user_email}
                         </p>
-                        <p className="mt-1 text-xs text-muted">
+                        <p className="mt-1 text-xs text-white/45">
                           {formatDateTime(t.created_at)}
                           {t.project_id ? ` · projet : ${t.project_id}` : ""}
                         </p>
@@ -203,7 +203,7 @@ export default function AdminMessagesPage() {
                           type="button"
                           disabled={t.status === s}
                           onClick={() => changeStatus(t.id, s)}
-                          className="rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-40"
+                          className="rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium hover:border-white/25 disabled:opacity-40"
                         >
                           {statusLabels[s]}
                         </button>
@@ -222,7 +222,7 @@ export default function AdminMessagesPage() {
               </ul>
             )
           ) : messages.length === 0 ? (
-            <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
+            <p className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-8 text-center text-white/45">
               Aucun message pour l&apos;instant.
             </p>
           ) : (
@@ -230,14 +230,14 @@ export default function AdminMessagesPage() {
               {messages.map((m) => (
                 <li
                   key={m.id}
-                  className="rounded-2xl border border-border bg-surface p-5"
+                  className="rounded-2xl border border-white/[0.09] bg-[#0d0d14] p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium">{m.name}</p>
-                      <p className="mt-1 text-sm text-muted">{m.email}</p>
+                      <p className="mt-1 text-sm text-white/45">{m.email}</p>
                     </div>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-white/45">
                       {formatDateTime(m.created_at)}
                     </span>
                   </div>
