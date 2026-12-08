@@ -1,11 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import s from "./jigi-hero.module.css";
 
 type Tier = "static" | "lite" | "full";
@@ -52,7 +48,6 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const PROGRESS_VARS = ["--p", "--a", "--b", "--k", "--s"];
 
 export default function JigiHero() {
-  // Le contenu est complet côté serveur. Les animations s'activent après hydratation.
   const tier = useSyncExternalStore<Tier>(
     subscribe,
     detectTier,
@@ -87,8 +82,7 @@ export default function JigiHero() {
       style.setProperty("--s", clamp((progress - 0.43) / 0.22).toFixed(4));
     };
 
-    // Lissage dépendant du temps : même réponse sur écran 60 Hz ou 120 Hz,
-    // avec moins de retard que l'interpolation fixe du prototype.
+    // Lissage dépendant du temps : même réponse sur écran 60 Hz ou 120 Hz.
     const animate = (now: number) => {
       const elapsed =
         previousFrameTime === 0 ? 16.67 : Math.min(40, now - previousFrameTime);
@@ -144,29 +138,29 @@ export default function JigiHero() {
   return (
     <section
       ref={sceneRef}
-      className={\`\${s.scene} \${s[tier]}\`}
+      className={s.scene + " " + s[tier]}
       aria-label="Présentation de JIGI"
     >
       <div className={s.stage}>
         <div className={s.dusk} aria-hidden="true" />
         <div className={s.light} aria-hidden="true" />
-        <div className={\`\${s.pl} \${s.p1}\`} aria-hidden="true" />
-        <div className={\`\${s.pl} \${s.p2}\`} aria-hidden="true" />
-        <div className={\`\${s.pl} \${s.p3}\`} aria-hidden="true" />
+        <div className={s.pl + " " + s.p1} aria-hidden="true" />
+        <div className={s.pl + " " + s.p2} aria-hidden="true" />
+        <div className={s.pl + " " + s.p3} aria-hidden="true" />
 
         <div className={s.obj} aria-hidden="true">
           <div className={s.float}>
             <div className={s.sunw}>
               <div className={s.sun} />
             </div>
-            <div className={\`\${s.bw} \${s.bw1}\`}>
-              <div className={\`\${s.band} \${s.b1}\`} />
+            <div className={s.bw + " " + s.bw1}>
+              <div className={s.band + " " + s.b1} />
             </div>
-            <div className={\`\${s.bw} \${s.bw2}\`}>
-              <div className={\`\${s.band} \${s.b2}\`} />
+            <div className={s.bw + " " + s.bw2}>
+              <div className={s.band + " " + s.b2} />
             </div>
-            <div className={\`\${s.bw} \${s.bw3}\`}>
-              <div className={\`\${s.band} \${s.b3}\`} />
+            <div className={s.bw + " " + s.bw3}>
+              <div className={s.band + " " + s.b3} />
             </div>
           </div>
         </div>
@@ -182,18 +176,18 @@ export default function JigiHero() {
               <span>Créez.</span>
             </h1>
 
-            <p className={\`\${s.lede} \${s.fxb}\`}>
+            <p className={s.lede + " " + s.fxb}>
               Découvrez des prestataires et des services numériques pour faire
               avancer vos projets, au Mali et dans l’espace francophone.
             </p>
 
-            <div className={\`\${s.cta} \${s.fxb}\`}>
-              <Link href="/freelances" className={\`\${s.btn} \${s.btnP}\`}>
+            <div className={s.cta + " " + s.fxb}>
+              <Link href="/freelances" className={s.btn + " " + s.btnP}>
                 Explorer les prestataires
               </Link>
               <Link
                 href="/inscription?next=/espace-freelance"
-                className={\`\${s.btn} \${s.btnS}\`}
+                className={s.btn + " " + s.btnS}
               >
                 Devenir prestataire
               </Link>
