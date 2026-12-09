@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import JigiHero from "@/components/hero/JigiHero";
+import UniversServices from "@/components/sections/UniversServices";
 import Services from "@/components/sections/Services";
 import ClientArea from "@/components/sections/ClientArea";
 import FreelanceCta from "@/components/sections/FreelanceCta";
@@ -20,7 +21,7 @@ const jsonLd = {
   "@type": "Organization",
   name: "ATLAS",
   url: SITE_URL,
-  logo: SITE_URL + "/logo.jpeg",
+  logo: `${SITE_URL}/logo.jpeg`,
   description: SITE_DESCRIPTION,
   email: COMPANY.email,
   telephone: COMPANY.phone,
@@ -45,6 +46,7 @@ export default function Home() {
       <Navbar />
       <main>
         <JigiHero />
+        <UniversServices />
         <Services />
         <ClientArea />
         <FreelanceCta />

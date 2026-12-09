@@ -52,4 +52,7 @@ body { overflow-x: clip; }
   --jigi-focus: #aeb8ff;
   --jigi-accent: #e8a24a;
   --jigi-brand: #2b3bdb;
+  --jigi-ivory: #f4efe4;
+  --jigi-ink-muted: #4a5072;
+  --jigi-ivory-line: #d6cebb;
 }
