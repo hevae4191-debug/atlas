@@ -1,0 +1,291 @@
+/* Héros JIGI (lots 2 et 3). Styles isolés : aucun impact sur le reste du site.
+   Au niveau « full », JigiHero.tsx écrit directement les transformations
+   (translate3d / opacity) au défilement. Les autres niveaux restent fixes.
+   Recouvrement : la scène reste collée à l'écran et la section suivante,
+   qui la chevauche (marge négative), vient la recouvrir. */
+
+.scene {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  color: var(--jigi-text, #f4efe4);
+  font-family: var(--font-hanken), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.full {
+  height: 440svh; /* 240 d'animation + 100 de recouvrement + 100 d'écran */
+  margin-bottom: -100svh; /* la section suivante remonte sur la scène */
+}
+.lite {
+  height: 200svh;
+  margin-bottom: -100svh;
+}
+.stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #02030f 0%, #070b3a 38%, #111a8c 74%, #2231c4 100%);
+}
+.full .stage,
+.lite .stage {
+  position: sticky;
+  top: 0;
+}
+.stage > *,
+.inner > * {
+  position: absolute;
+}
+.inner {
+  position: absolute;
+  inset: 0;
+}
+.shade {
+  inset: 0;
+  z-index: 6;
+  background: #02030f;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Lumières */
+.dusk {
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(80% 52% at 50% 108%, rgba(238, 142, 66, 0.85), rgba(196, 98, 63, 0.34) 42%, transparent 74%);
+}
+.lite .dusk,
+.static .dusk {
+  opacity: 0.7;
+}
+.light {
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(46% 42% at 74% 40%, rgba(96, 116, 255, 0.5), transparent 70%);
+}
+
+/* Motifs inspirés du bogolan, trois profondeurs */
+.pl {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -45svh;
+  z-index: 1;
+  background-repeat: repeat;
+}
+.p1 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23F4EFE4' stroke-width='2'%3E%3Cpath d='M32 18v28M18 32h28'/%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='58' cy='58' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 104px;
+  opacity: 0.07;
+}
+.p2 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 30l10-20 10 20 10-20 10 20 10-20 10 20 10-20 10 20' fill='none' stroke='%23F4EFE4' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: 176px;
+  opacity: 0.09;
+}
+.p3 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23F4EFE4'/%3E%3C/svg%3E");
+  background-size: 52px;
+  opacity: 0.15;
+}
+
+/* Objet central : soleil et bandes de tissu indigo */
+.obj {
+  right: max(-14vw, -130px);
+  top: 12%;
+  width: min(82vw, 600px);
+  aspect-ratio: 1;
+  z-index: 2;
+}
+.float {
+  position: absolute;
+  inset: 0;
+  animation: fl 10s ease-in-out infinite alternate;
+}
+.lite .float,
+.static .float {
+  animation: none;
+}
+@keyframes fl {
+  to {
+    transform: translate3d(0, -16px, 0);
+  }
+}
+.sunw {
+  position: absolute;
+  left: 36%;
+  top: 4%;
+  width: 36%;
+  aspect-ratio: 1;
+}
+.sun {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffd99a, var(--jigi-accent, #e8a24a) 52%, #a9621e);
+  box-shadow: 0 0 90px 24px rgba(232, 162, 74, 0.38);
+}
+.bw {
+  position: absolute;
+  inset: 0;
+}
+.bw1 {
+}
+.bw2 {
+}
+.bw3 {
+}
+.full .sunw,
+.full .bw,
+.full .pl {
+  will-change: transform;
+}
+.band {
+  position: absolute;
+  left: 6%;
+  width: 88%;
+  height: 31%;
+  border-radius: 20px;
+  transform-origin: left center;
+  border: 1px solid rgba(244, 239, 228, 0.2);
+  box-shadow: 0 20px 34px rgba(0, 0, 30, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 18l6-12 6 12 6-12 6 12 6-12 6 12 6-12 6 12' fill='none' stroke='%23F4EFE4' stroke-opacity='.2' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 96px,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 32%, rgba(0, 0, 20, 0.4)),
+    linear-gradient(100deg, #0b1066, #2938d2 52%, #101886);
+  /* variantes plus sombres : pas de filter (coûteux sur mobile) */
+}
+.b1 {
+  top: 34%;
+  transform: rotate(-14deg) skewX(-12deg);
+}
+.b2 {
+  top: 51%;
+  left: 12%;
+  background-blend-mode: normal;
+  box-shadow: 0 20px 34px rgba(0, 0, 30, 0.6), inset 0 0 0 100vmax rgba(2, 3, 15, 0.22);
+  transform: rotate(-8deg) skewX(-12deg);
+}
+.b3 {
+  top: 68%;
+  left: 4%;
+  box-shadow: 0 20px 34px rgba(0, 0, 30, 0.6), inset 0 0 0 100vmax rgba(2, 3, 15, 0.42);
+  transform: rotate(-16deg) skewX(-12deg);
+}
+
+/* Profondeur : bords sombres et grain */
+.vig {
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(2, 3, 15, 0.72));
+}
+.grain {
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.09;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Texte */
+.copy {
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: clamp(40px, 9svh, 88px);
+}
+.wrap {
+  width: min(1200px, 100% - 40px);
+  margin-inline: auto;
+}
+.h1 {
+  margin: 0;
+  font-family: var(--font-gloock), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 12.5vw, 9rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+.h1 span {
+  display: block;
+}
+.lede {
+  margin: 24px 0 0;
+  max-width: 32rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--jigi-muted, #b4b8d6);
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s var(--ease), border-color 0.15s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--jigi-focus, #aeb8ff);
+  outline-offset: 3px;
+}
+.btnP {
+  background: var(--jigi-text, #f4efe4);
+  color: var(--jigi-bg, #04051a);
+}
+.btnS {
+  border-color: rgba(244, 239, 228, 0.35);
+  color: var(--jigi-text, #f4efe4);
+}
+.btnS:hover {
+  border-color: var(--jigi-text, #f4efe4);
+}
+
+/* Deuxième phrase : seulement au niveau complet (apparaît pendant le défilement) */
+.s2 {
+  z-index: 4;
+  inset: 0;
+  display: none;
+  align-items: center;
+  pointer-events: none;
+}
+.s2 p {
+  margin: 0;
+  max-width: 15ch;
+  font-family: var(--font-gloock), Georgia, serif;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.full .s2 {
+  display: flex;
+  opacity: 0;
+}
+.s2b {
+  margin: 40px 0 0;
+  font-family: var(--font-gloock), Georgia, serif;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  line-height: 1.1;
+}
+.full .s2b {
+  display: none;
+}
+
+.lite .grain {
+  display: none;
+}

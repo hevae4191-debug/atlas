@@ -39,3 +39,20 @@ body {
   color: #fff;
 }
 body { overflow-x: clip; }
+
+/* Couleurs JIGI (direction Indigo, lot 2). Ajoutées sans modifier les anciennes. */
+:root {
+  --jigi-bg: #04051a;
+  --jigi-surface: #0a0e36;
+  --jigi-raised: #131a52;
+  --jigi-line: #22307a;
+  --jigi-text: #f4efe4;
+  --jigi-muted: #b4b8d6;
+  --jigi-primary: #8e9bff;
+  --jigi-focus: #aeb8ff;
+  --jigi-accent: #e8a24a;
+  --jigi-brand: #2b3bdb;
+  --jigi-ivory: #f4efe4;
+  --jigi-ink-muted: #4a5072;
+  --jigi-ivory-line: #d6cebb;
+}

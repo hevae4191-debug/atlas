@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import Hero from "@/components/sections/Hero";
+import JigiHero from "@/components/hero/JigiHero";
+import UniversServices from "@/components/sections/UniversServices";
 import Services from "@/components/sections/Services";
 import ClientArea from "@/components/sections/ClientArea";
 import FreelanceCta from "@/components/sections/FreelanceCta";
@@ -44,7 +45,8 @@ export default function Home() {
       />
       <Navbar />
       <main>
-        <Hero />
+        <JigiHero />
+        <UniversServices />
         <Services />
         <ClientArea />
         <FreelanceCta />

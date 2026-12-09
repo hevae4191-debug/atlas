@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Gloock, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -11,6 +11,21 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Polices du héros JIGI (lot 2). Geist reste la police du reste du site.
+const gloock = Gloock({
+  variable: "--font-gloock",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
+  weight: ["400", "500", "700"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 const googleCode = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION;
@@ -45,7 +60,7 @@ export default function RootLayout({
   return (
     <html lang="fr" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${gloock.variable} ${hanken.variable} antialiased`}
       >
         {children}
       </body>
